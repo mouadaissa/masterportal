@@ -18,7 +18,8 @@ import removeHtmlTags from "@shared/js/utils/removeHtmlTags.js";
 
 const layerTypes2d = {
         GEOJSON: Layer2dVectorGeojson,
-        GROUP: Layer2dGroup,
+        // to circular dependency
+        // GROUP: Layer2dGroup,
         OAF: Layer2dVectorOaf,
         SENSORTHINGS: Layer2dVectorSensorThings,
         STATICIMAGE: Layer2dRasterStaticImage,
