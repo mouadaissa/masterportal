@@ -152,9 +152,9 @@ pipelines:
                         - source .venv/bin/activate
                         - pip install -r devtools/docsValidation/python-dependencies.txt
                         - devtools/docsValidation/docsValidation.sh
-        deploy test_branch on openCode:
+        deploy test_branch_opencode on openCode:
             -   step:
-                    name: deploy test_branch on openCode
+                    name: deploy test_branch_opencode on openCode
                     script:
                         - apt-get update && apt-get install -y curl wput jq
                         - git clone --single-branch --branch test_branch_opencode https://geowerkstatt@bitbucket.org/geowerkstatt-hamburg/masterportal.git
