@@ -89,7 +89,7 @@ describe("src/modules/bimViewer/store/ToolSao/actions.js", () => {
             expect(commit.calledWith("setSaoSettings", payload)).to.be.true;
         });
 
-        it("should load settings from localStorage when it exists, ignoring payload", () => {
+        it("should use payload when provided, even if localStorage exists", () => {
             const storedSettings = {
                     enabled: false,
                     intensity: 0.3,
@@ -105,6 +105,30 @@ describe("src/modules/bimViewer/store/ToolSao/actions.js", () => {
 
 
             actions.setSaoSettings({commit, rootGetters}, payload);
+
+            expect(localStorageStub.getItem.calledWith("bimViewerToolSaoSettings-test-scene-1")).to.be.true;
+            expect(xeokitViewer.scene.sao.enabled).to.equal(true);
+            expect(xeokitViewer.scene.sao.intensity).to.equal(0.2);
+
+            expect(commit.calledWith("setSaoStatus", true)).to.be.true;
+            expect(commit.calledWith("setSaoSettings", payload)).to.be.true;
+            expect(localStorageStub.setItem.calledWith(
+                "bimViewerToolSaoSettings-test-scene-1",
+                JSON.stringify(payload)
+            )).to.be.true;
+        });
+
+        it("should load settings from localStorage when no payload is provided", () => {
+            const storedSettings = {
+                enabled: false,
+                intensity: 0.3,
+                bias: 0.7,
+                blur: false
+            };
+
+            localStorageStub.getItem.returns(JSON.stringify(storedSettings));
+
+            actions.setSaoSettings({commit, rootGetters}, undefined);
 
             expect(localStorageStub.getItem.calledWith("bimViewerToolSaoSettings-test-scene-1")).to.be.true;
             expect(xeokitViewer.scene.sao.enabled).to.equal(false);
@@ -264,18 +288,14 @@ describe("src/modules/bimViewer/store/ToolSao/actions.js", () => {
         it("should handle invalid JSON in localStorage by throwing error", () => {
             localStorageStub.getItem.returns("invalid-json");
 
-            const payload = {
-                enabled: true,
-                intensity: 0.2
-            };
-
-            // JSON.parse will throw an error for invalid JSON
+            // JSON.parse will throw an error for invalid JSON when trying to load from localStorage
+            // Pass undefined to trigger localStorage loading
             expect(() => {
-                actions.setSaoSettings({commit, rootGetters}, payload);
+                actions.setSaoSettings({commit, rootGetters}, undefined);
             }).to.throw();
         });
 
-        it("should save updated payload to localStorage even when loading from localStorage", () => {
+        it("should save updated payload to localStorage when payload is provided", () => {
             const storedSettings = {
                     enabled: true,
                     intensity: 0.3
@@ -290,11 +310,13 @@ describe("src/modules/bimViewer/store/ToolSao/actions.js", () => {
 
             actions.setSaoSettings({commit, rootGetters}, payload);
 
-            // Should save the stored settings (from localStorage), not the payload
+            // Should save the payload (user update), not the stored settings
             expect(localStorageStub.setItem.calledWith(
                 "bimViewerToolSaoSettings-test-scene-1",
-                JSON.stringify(storedSettings)
+                JSON.stringify(payload)
             )).to.be.true;
+            expect(xeokitViewer.scene.sao.enabled).to.equal(false);
+            expect(xeokitViewer.scene.sao.intensity).to.equal(0.4);
         });
     });
 });

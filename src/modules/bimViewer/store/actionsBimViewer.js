@@ -82,7 +82,12 @@ const actions = {
             }),
             IfcAPI = new WebIFC.IfcAPI(),
             queryString = window.location.search,
-            urlParams = new URLSearchParams(queryString);
+            urlParams = new URLSearchParams(queryString),
+
+            // Check localStorage first, use config as fallback
+            storageKey = `bimViewerToolSaoSettings-${payload.sceneConfig.id}`,
+            storageValue = localStorage.getItem(storageKey),
+            saoSettingsPayload = storageValue !== null ? undefined : payload.sceneConfig.saoSettings;
 
         // Set Wasm (WebAssembly) path. These bytecode files are loaded via HTTP.
         IfcAPI.SetWasmPath(getters.wasmUrl, true);
@@ -91,7 +96,7 @@ const actions = {
         commit("setXeokitViewer", xeokitViewer);
         commit("setSceneConfigSelected", payload.sceneConfig);
 
-        dispatch("Modules/BimViewer/ToolSao/setSaoSettings", payload.sceneConfig.saoSettings, {root: true});
+        dispatch("Modules/BimViewer/ToolSao/setSaoSettings", saoSettingsPayload, {root: true});
 
         // Load the models
         // eslint-disable-next-line

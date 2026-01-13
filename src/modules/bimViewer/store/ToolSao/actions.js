@@ -10,53 +10,70 @@ const actions = {
      *      enabled, intensity, bias, scale, minResolution, numSamples, kernelRadius, blendCutoff, blendFactor, blur
      * }
      * @returns {void}
-     */
+    */
     setSaoSettings ({commit, rootGetters}, payload) {
-        const xeokitViewer = rootGetters["Modules/BimViewer/xeokitViewer"];
+        const xeokitViewer = rootGetters["Modules/BimViewer/xeokitViewer"],
+            selectedSceneConfig = rootGetters["Modules/BimViewer/sceneConfigSelected"],
+            storageKey = `bimViewerToolSaoSettings-${selectedSceneConfig.id}`,
+            storageValue = localStorage.getItem(storageKey),
 
-        let saoStatus = null;
+            // If no payload provided (undefined, null, or empty object), try to load from localStorage
+            isEmptyPayload = payload === undefined || payload === null ||
+                (typeof payload === "object" && Object.keys(payload).length === 0);
 
-        if (payload !== undefined && payload !== null && xeokitViewer.scene.sao.supported) {
+        let saoStatus = null,
+            userPayload = payload;
+
+        if (isEmptyPayload && storageValue !== null) {
+            userPayload = JSON.parse(storageValue);
+        }
+
+        // Save the payload to localStorage if it exists
+        if (userPayload !== undefined && userPayload !== null) {
+            localStorage.setItem(storageKey, JSON.stringify(userPayload));
+        }
+
+        if (userPayload !== undefined && userPayload !== null && xeokitViewer.scene.sao.supported) {
             //  Set settings from config or vue app if given and supported
-            if (payload.enabled !== undefined) {
-                xeokitViewer.scene.sao.enabled = payload.enabled;
-                saoStatus = payload.enabled !== false;
+            if (userPayload.enabled !== undefined) {
+                xeokitViewer.scene.sao.enabled = userPayload.enabled;
+                saoStatus = userPayload.enabled !== false;
             }
 
-            if (payload.intensity !== undefined) {
-                xeokitViewer.scene.sao.intensity = payload.intensity;
+            if (userPayload.intensity !== undefined) {
+                xeokitViewer.scene.sao.intensity = userPayload.intensity;
             }
 
-            if (payload.bias !== undefined) {
-                xeokitViewer.scene.sao.bias = payload.bias;
+            if (userPayload.bias !== undefined) {
+                xeokitViewer.scene.sao.bias = userPayload.bias;
             }
 
-            if (payload.scale !== undefined) {
-                xeokitViewer.scene.sao.scale = payload.scale;
+            if (userPayload.scale !== undefined) {
+                xeokitViewer.scene.sao.scale = userPayload.scale;
             }
 
-            if (payload.minResolution !== undefined) {
-                xeokitViewer.scene.sao.minResolution = payload.minResolution;
+            if (userPayload.minResolution !== undefined) {
+                xeokitViewer.scene.sao.minResolution = userPayload.minResolution;
             }
 
-            if (payload.numSamples !== undefined) {
-                xeokitViewer.scene.sao.numSamples = payload.numSamples;
+            if (userPayload.numSamples !== undefined) {
+                xeokitViewer.scene.sao.numSamples = userPayload.numSamples;
             }
 
-            if (payload.kernelRadius !== undefined) {
-                xeokitViewer.scene.sao.kernelRadius = payload.kernelRadius;
+            if (userPayload.kernelRadius !== undefined) {
+                xeokitViewer.scene.sao.kernelRadius = userPayload.kernelRadius;
             }
 
-            if (payload.blendCutoff !== undefined) {
-                xeokitViewer.scene.sao.blendCutoff = payload.blendCutoff;
+            if (userPayload.blendCutoff !== undefined) {
+                xeokitViewer.scene.sao.blendCutoff = userPayload.blendCutoff;
             }
 
-            if (payload.blendFactor !== undefined) {
-                xeokitViewer.scene.sao.blendFactor = payload.blendFactor;
+            if (userPayload.blendFactor !== undefined) {
+                xeokitViewer.scene.sao.blendFactor = userPayload.blendFactor;
             }
 
-            if (payload.blur !== undefined) {
-                xeokitViewer.scene.sao.blur = payload.blur;
+            if (userPayload.blur !== undefined) {
+                xeokitViewer.scene.sao.blur = userPayload.blur;
             }
         }
         else if (xeokitViewer.scene.sao.supported !== true) {
@@ -67,7 +84,7 @@ const actions = {
         }
 
         commit("setSaoStatus", saoStatus);
-        commit("setSaoSettings", payload);
+        commit("setSaoSettings", userPayload);
     }
 };
 
