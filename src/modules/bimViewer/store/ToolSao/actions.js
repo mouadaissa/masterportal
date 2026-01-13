@@ -67,6 +67,7 @@ const actions = {
         }
 
         commit("setSaoStatus", saoStatus);
+        commit("setSaoSettings", payload);
     }
 };
 

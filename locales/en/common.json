@@ -116,6 +116,7 @@
         "distanceMeasurementsToggle": "Measurement",
         "distanceMeasurementsClear": "Clear",
         "saoLabel": "SAO",
+        "saoAriaLabelOn": "SAO deactivate (Scalable Ambient Obscurance)",
         "saoSettings": "SAO Settings",
         "saoEnabled": "SAO enabled",
         "saoBlendCutoff": "SAO Blend Cutoff",
