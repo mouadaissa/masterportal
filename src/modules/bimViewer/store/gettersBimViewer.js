@@ -36,6 +36,14 @@ const getters = {
      */
     getObjectDataForId: (state) => (objectId) => {
         return state.xeokitViewer?.metaScene?.metaObjects?.[objectId];
+    },
+    /**
+     * Get the meta models from the state.
+     * @param {*} state
+     * @returns {Array} Array of meta models
+     */
+    metaModels: (state) => {
+        return state.xeokitViewer?.metaScene?.metaModels;
     }
 };
 

@@ -3,22 +3,26 @@ import NavTab from "../../../../shared/modules/tabs/components/NavTab.vue";
 import {mapGetters, mapActions, mapMutations} from "vuex";
 import IconButton from "../../../../shared/modules/buttons/components/IconButton.vue";
 import FlatButton from "../../../../shared/modules/buttons/components/FlatButton.vue";
+import ProjectObject from "./ProjectObject.vue";
 
 export default {
     name: "LeftSidebar",
     components: {
         FlatButton,
         IconButton,
-        NavTab
+        NavTab,
+        ProjectObject
     },
     data () {
         return {
-            activeTab: "models"
+            activeTab: "models",
+            projectObjects: []
         };
     },
     computed: {
         ...mapGetters("Modules/BimViewer", [
-            "loadedModels"
+            "loadedModels",
+            "metaModels"
         ])
     },
     methods: {
@@ -33,10 +37,10 @@ export default {
             "updateXeokitPluginTreeViewHierarchyType"
         ]),
         setActiveTab (tab) {
-            if (tab !== "models") {
+            if (tab !== "models" && tab !== "projects") {
                 this.updateXeokitPluginTreeViewHierarchyType(tab);
             }
-            else {
+            else if (tab === "models") {
                 // Required to refresh the "object structure" sidebar icons (visible/xRayed)
                 this.refreshLoadedModelExtraSettings();
             }
@@ -123,6 +127,15 @@ export default {
                 :label="'modules.bimViewer.modelExplorer.tabTypes'"
                 :interaction="() => setActiveTab('types')"
             />
+
+            <NavTab
+                :id="'tab-projects'"
+                class="text-nowrap"
+                :active="activeTab === 'projects'"
+                :target="'#tab-content-projects'"
+                :label="'modules.bimViewer.modelExplorer.tabProjects'"
+                :interaction="() => setActiveTab('projects')"
+            />
         </ul>
 
         <template v-if="activeTab === 'models'">
@@ -202,7 +215,7 @@ export default {
         </template>
 
         <div
-            v-show="activeTab !=='models'"
+            v-show="activeTab !== 'models' && activeTab !== 'projects'"
             :id="`tab-content-${activeTab}`"
             ref="treeViewContainer"
             class="treeViewContainer"
@@ -211,6 +224,29 @@ export default {
                 {{ $t("modules.bimViewer.modelExplorer.noModelsLoaded") }}
             </div>
         </div>
+
+        <template v-if="activeTab === 'projects'">
+            <div
+                id="tab-content-projects"
+                class="projectsContainer"
+            >
+                <div v-if="!loadedModels?.length">
+                    {{ $t("modules.bimViewer.modelExplorer.noModelsLoaded") }}
+                </div>
+
+                <template
+                    v-for="metaModel in metaModels"
+                    :key="`meta_model_${metaModel.id}`"
+                >
+                    <ProjectObject
+                        v-for="obj in metaModel.projectObjects"
+                        :key="`project_object_${obj.id}`"
+                        :object-data="obj"
+                        :model-id="metaModel.id"
+                    />
+                </template>
+            </div>
+        </template>
     </div>
 </template>
 
@@ -225,9 +261,14 @@ export default {
         padding: 0 1rem 0 0;
         box-shadow: 0.1875rem 0.1875rem 1rem $shadow;
 
-    div.modelContainer {
-        margin: 1rem 0 0 0.5rem;
-        overflow-y: auto;
+        div.projectsContainer {
+            margin-top: 1rem;
+            overflow-y: auto;
+        }
+
+        div.modelContainer {
+            margin: 1rem 0 0 0.5rem;
+            overflow-y: auto;
 
             div.modelItem {
                 margin-bottom: 0.5rem;
@@ -240,7 +281,6 @@ export default {
 
                 div.link {
                     overflow-wrap: anywhere;
-
                     &:hover {
                         background-color: $accent_hover;
                     }
@@ -248,7 +288,6 @@ export default {
 
                 div.actions {
                     display: flex;
-
                     button {
                         &.partially-active {
                             border: 0.125rem dashed $light_grey_inactive;

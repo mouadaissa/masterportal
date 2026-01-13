@@ -960,6 +960,9 @@ const actions = {
         getters.xeokitViewer.metaScene.metaModels[modelId].author = fileName?.arguments[2][0].value;
         getters.xeokitViewer.metaScene.metaModels[modelId].createdAt = fileName?.arguments[1].value;
         getters.xeokitViewer.metaScene.metaModels[modelId].ifcModelSchemaId = api.modelSchemaList.length - 1;
+        getters.xeokitViewer.metaScene.metaModels[modelId].projectObjects = Object
+            .values(getters.xeokitViewer.metaScene.metaModels[modelId].metaObjects)
+            .filter(obj => obj.type === "IfcProject");
 
         dispatch("buildRelAggregatesMap", getters.xeokitViewer.metaScene.metaModels[modelId].ifcModelSchemaId);
     },

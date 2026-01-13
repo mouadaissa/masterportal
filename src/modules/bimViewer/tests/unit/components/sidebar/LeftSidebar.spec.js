@@ -19,7 +19,8 @@ describe("src/modules/bimViewer/tests/unit/components/sidebar/LeftSidebar.spec.j
                         BimViewer: {
                             namespaced: true,
                             getters: {
-                                loadedModels: () => []
+                                loadedModels: () => [],
+                                metaModels: () => []
                             },
                             actions: {
                                 refreshLoadedModelExtraSettings: sinon.stub()
@@ -56,7 +57,8 @@ describe("src/modules/bimViewer/tests/unit/components/sidebar/LeftSidebar.spec.j
                 {type: "models", id: "#tab-models", action: "Modules/BimViewer/refreshLoadedModelExtraSettings"},
                 {type: "containment", id: "#tab-containment", mutation: "Modules/BimViewer/updateXeokitPluginTreeViewHierarchyType"},
                 {type: "storeys", id: "#tab-storeys", mutation: "Modules/BimViewer/updateXeokitPluginTreeViewHierarchyType"},
-                {type: "types", id: "#tab-types", mutation: "Modules/BimViewer/updateXeokitPluginTreeViewHierarchyType"}
+                {type: "types", id: "#tab-types", mutation: "Modules/BimViewer/updateXeokitPluginTreeViewHierarchyType"},
+                {type: "projects", id: "#tab-projects"}
             ];
 
         for (const tab of tabs) {
@@ -65,7 +67,7 @@ describe("src/modules/bimViewer/tests/unit/components/sidebar/LeftSidebar.spec.j
             if (tab.type === "models") {
                 expect(dispatchStub.calledWith(tab.action)).to.be.true;
             }
-            else {
+            else if (tab.type !== "projects") {
                 expect(commitStub.calledWith(tab.mutation, tab.type)).to.be.true;
             }
 
