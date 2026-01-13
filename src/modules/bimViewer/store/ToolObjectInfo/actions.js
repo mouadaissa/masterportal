@@ -1,3 +1,5 @@
+import {expandToObjectNode, highlightObjectNodes, clearHighlightObjectNodes} from "../../utils/treeViewHelpers.js";
+
 const actions = {
     /**
      * Initializes the picking event to highlight a picked object and to show
@@ -19,11 +21,10 @@ const actions = {
             }
 
             if (event?.entity?.id !== undefined && event.entity.id !== null) {
-                scene.setObjectsSelected(scene.objectIds, false);
-                scene.setObjectsXRayed(scene.objectIds, false);
-
                 const parentID = rootGetters["Modules/BimViewer/relAggregatesMap"][event.entity.id],
                     parent = rootGetters["Modules/BimViewer/getObjectDataForId"](parentID),
+                    selectionModeActive = rootGetters["Modules/BimViewer/selectionModeActive"],
+                    previousSelectedIds = rootGetters["Modules/BimViewer/previousSelectedIds"],
                     childrenIDs = parent ? parent?.children.map(child => {
                         return child.id;
                     }) : [event.entity.id],
@@ -31,24 +32,42 @@ const actions = {
 
                 if (event.entity.id !== rootGetters["Modules/BimViewer/ToolObjectInfo/pickedObjectId"]) {
                     // Reset all objects of the current scene
-                    scene.setObjectsXRayed(scene.objectIds, true);
+                    if (!selectionModeActive) {
+                        scene.setObjectsXRayed(scene.objectIds, true);
+                        commit("Modules/BimViewer/setSelectionModeActive", true, {root: true});
+                    }
+
+                    if (previousSelectedIds.length > 0) {
+                        clearHighlightObjectNodes(previousSelectedIds);
+                        scene.setObjectsXRayed(previousSelectedIds, true);
+                        scene.setObjectsSelected(previousSelectedIds, false);
+                    }
 
                     // Set only the selected object
                     scene.setObjectsXRayed(childrenIDs, false);
                     scene.setObjectsSelected(childrenIDs, true);
 
+                    commit("Modules/BimViewer/setPreviousSelectedIds", childrenIDs, {root: true});
                     commit("setPickedObjectId", pickedId);
                     commit("setModeObjectInfoPickedObjects", Object.values(scene.selectedObjects));
                     commit("Modules/BimViewer/setToggleRightSidebar", true, {root: true});
 
-                    treeView.showNode(String(pickedId));
+                    expandToObjectNode(pickedId, treeView);
+                    highlightObjectNodes(childrenIDs);
                 }
                 else {
+                    commit("Modules/BimViewer/setSelectionModeActive", false, {root: true});
+
+                    scene.setObjectsXRayed(scene.objectIds, false);
+                    scene.setObjectsSelected(scene.objectIds, false);
+
+                    commit("Modules/BimViewer/setPreviousSelectedIds", [], {root: true});
                     commit("setPickedObjectId", "");
                     commit("setModeObjectInfoPickedObjects", []);
                     commit("Modules/BimViewer/setToggleRightSidebar", false, {root: true});
 
-                    treeView.unShowNode();
+                    clearHighlightObjectNodes(previousSelectedIds);
+                    clearHighlightObjectNodes(childrenIDs);
                 }
 
                 // Required to refresh the "object structure" sidebar icons (visible/xRayed)
@@ -64,9 +83,11 @@ const actions = {
      * @returns {void}
      */
     reset ({rootGetters, commit, dispatch}, closeSidebar = true) {
+        commit("Modules/BimViewer/setSelectionModeActive", false, {root: true});
+
         const
-            scene = rootGetters["Modules/BimViewer/xeokitViewer"].scene,
-            treeView = rootGetters["Modules/BimViewer/xeokitPluginTreeView"];
+            scene = rootGetters["Modules/BimViewer/xeokitViewer"].scene;
+            // treeView = rootGetters["Modules/BimViewer/xeokitPluginTreeView"];
 
         scene.setObjectsXRayed(scene.objectIds, false);
         scene.setObjectsSelected(scene.objectIds, false);
@@ -81,7 +102,7 @@ const actions = {
         // Required to refresh the "object structure" sidebar icons (visible/xRayed)
         dispatch("Modules/BimViewer/refreshLoadedModelExtraSettings", {}, {root: true});
 
-        treeView.unShowNode();
+        clearHighlightObjectNodes(scene.objectIds);
     }
 };
 

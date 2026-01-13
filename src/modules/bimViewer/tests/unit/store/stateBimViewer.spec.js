@@ -37,7 +37,9 @@ describe("src/modules/bimViewer/store/gettersBimViewer.js", () => {
         annotationRefreshIntervalID: null,
         positionPointer: null,
         bimViewerFullyLoaded: false,
-        relAggregatesMap: {}
+        relAggregatesMap: {},
+        selectionModeActive: false,
+        previousSelectedIds: []
     };
 
     /**

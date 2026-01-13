@@ -36,6 +36,8 @@
  * @typedef {object} positionPointer Annotation set through URLParameter.
  * @typedef {boolean} bimViewerFullyLoaded indicates if all elements and xeokit plugins are fully loaded.
  * @typedef {object} relAggregatesMap Object that holds the relation of a child and its parent as defined in the ifcAggregates an IFC.
+ * @typedef {boolean} selectionModeActive indicates if selection mode is active.
+ * @typedef {array} previousSelectedIds holds the previously selected object ids.
  */
 
 const state = {
@@ -78,7 +80,9 @@ const state = {
     annotationRefreshIntervalID: null,
     positionPointer: null,
     bimViewerFullyLoaded: false,
-    relAggregatesMap: {}
+    relAggregatesMap: {},
+    selectionModeActive: false,
+    previousSelectedIds: []
 };
 
 export default state;

@@ -3,6 +3,7 @@ import {buildEndpointUrl} from "../utils/buildEndpointUrl";
 import validateGltfUris from "../utils/validateGltfUris";
 import proj4 from "proj4";
 import generateUniqueModelId from "../utils/generateUniqueModelId";
+import {highlightObjectNodes, clearHighlightObjectNodes} from "../utils/treeViewHelpers.js";
 
 let
     XeoKitSdk = null,
@@ -236,7 +237,7 @@ const actions = {
      * @param {Object} payload Passed parameters {domElement}
      * @returns {void}
      */
-    addPluginTreeView ({commit, getters}, payload) {
+    addPluginTreeView ({commit, getters, rootGetters}, payload) {
         const
             {TreeViewPlugin} = XeoKitSdk,
             xeokitPluginTreeView = new TreeViewPlugin(getters.xeokitViewer, {
@@ -258,6 +259,8 @@ const actions = {
         // click on single object zooms to the object and selects it.
         xeokitPluginTreeView.on("nodeTitleClicked", (event) => {
             const
+                selectionModeActive = rootGetters["Modules/BimViewer/selectionModeActive"],
+                previousSelectedIds = rootGetters["Modules/BimViewer/previousSelectedIds"],
                 viewer = getters.xeokitViewer,
                 scene = viewer.scene,
                 selectedObjectIds = [],
@@ -272,22 +275,27 @@ const actions = {
                 }
             });
 
-            scene.setObjectsSelected(scene.objectIds, false);
-            scene.setObjectsXRayed(scene.objectIds, false);
-
             if (event.treeViewNode.objectId !== getters["ToolObjectInfo/pickedObjectId"]) {
-                // Reset all objects of the current scene
-                scene.setObjectsXRayed(scene.objectIds, true);
+                if (!selectionModeActive) {
+                    scene.setObjectsXRayed(scene.objectIds, true);
+                    commit("Modules/BimViewer/setSelectionModeActive", true, {root: true});
+                }
+                if (previousSelectedIds.length > 0) {
+                    clearHighlightObjectNodes(previousSelectedIds);
+                    scene.setObjectsXRayed(previousSelectedIds, true);
+                    scene.setObjectsSelected(previousSelectedIds, false);
+                }
 
                 // Set only the selected object
                 scene.setObjectsXRayed(selectedObjectIds, false);
                 scene.setObjectsSelected(selectedObjectIds, true);
 
+                commit("Modules/BimViewer/setPreviousSelectedIds", selectedObjectIds, {root: true});
                 commit("ToolObjectInfo/setPickedObjectId", rootObjectId);
                 commit("ToolObjectInfo/setModeObjectInfoPickedObjects", Object.values(scene.selectedObjects));
                 commit("Modules/BimViewer/setToggleRightSidebar", true, {root: true});
 
-                xeokitPluginTreeView.showNode(selectedObjectIds[0]);
+                highlightObjectNodes([rootObjectId]);
 
                 viewer.cameraFlight.flyTo({
                     aabb: scene.getAABB(selectedObjectIds),
@@ -295,11 +303,19 @@ const actions = {
                 });
             }
             else {
+                commit("Modules/BimViewer/setSelectionModeActive", false, {root: true});
+
+                scene.setObjectsXRayed(scene.objectIds, false);
+                scene.setObjectsSelected(scene.objectIds, false);
+
+                commit("Modules/BimViewer/setPreviousSelectedIds", [], {root: true});
+
                 commit("ToolObjectInfo/setPickedObjectId", "");
                 commit("ToolObjectInfo/setModeObjectInfoPickedObjects", []);
                 commit("Modules/BimViewer/setToggleRightSidebar", false, {root: true});
 
-                xeokitPluginTreeView.unShowNode();
+                clearHighlightObjectNodes(previousSelectedIds);
+                clearHighlightObjectNodes([rootObjectId]);
             }
         });
 

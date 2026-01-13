@@ -164,6 +164,12 @@ export default {
     </div>
 </template>
 
+<style>
+    .tree-object-highlighted {
+        font-weight: bold;
+    }
+</style>
+
 <style lang="scss" scoped>
 @import "~variables";
 
