@@ -25,6 +25,7 @@
  * @typedef {object} xeokitPluginAnnotationLabelActive active AnnotationLabel instance
  * @typedef {object} xeokitPluginAnnotations Annotations loaded through json
  * @typedef {object} xeokitPluginBCFViewpoints Plugin to show BIM Collaboration Format (BCF) data
+ * @typedef {object} xeokitPluginFastNav Fast Navigation plugin instance
  * @typedef {array} loadedModels The loaded IFC, XKT or glTF model instances.
  * @typedef {array} sceneConfigs Contains multiple scene configs, includes models, camera and sao settings, aso.
  * @typedef {object} sceneConfigSelected The current selected sceneConfig.
@@ -65,6 +66,7 @@ const state = {
     xeokitPluginAnnotationLabelActive: null,
     xeokitPluginAnnotations: null,
     xeokitPluginBCFViewpoints: null,
+    xeokitPluginFastNav: null,
 
     // Component state
     loadedModels: [],

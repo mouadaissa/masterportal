@@ -221,6 +221,11 @@ const actions = {
         // Add plugin to show BCF data (BIM Collaboration Format)
         dispatch("addPluginBCFViewpoints");
 
+        // Add FastNav plugin
+        dispatch("addPluginFastNav", {
+            ...payload.sceneConfig.fastNavSettings
+        });
+
         // Close the right sidebar
         commit("Modules/BimViewer/setToggleRightSidebar", false, {root: true});
     },
@@ -338,6 +343,27 @@ const actions = {
         const {BCFViewpointsPlugin} = XeoKitSdk;
 
         commit("setXeokitPluginBCFViewpoints", new BCFViewpointsPlugin(getters.xeokitViewer));
+    },
+    /**
+     * Add FastNav plugin (FastNavPlugin)
+     *
+     * @param {Object} context actions context object.
+     */
+    addPluginFastNav ({commit, getters}, payload) {
+        const {FastNavPlugin} = XeoKitSdk;
+
+        commit("setXeokitPluginFastNav", new FastNavPlugin(getters.xeokitViewer, {
+            hideEdges: payload.hideEdges, // Don't show edges while we interact (default is true)
+            hideSAO: payload.hideSAO, // Don't show ambient shadows while we interact (default is true)
+            hideColorTexture: payload.hideColorTexture, // No color textures while we interact (default is true)
+            hidePBR: payload.hidePBR, // No physically-based rendering while we interact (default is true)
+            hideTransparentObjects: payload.hideTransparentObjects, // Hide transparent objects while we interact (default is false)
+            scaleCanvasResolution: payload.scaleCanvasResolution, // Scale canvas resolution while we interact (default is false)
+            defaultScaleCanvasResolutionFactor: payload.defaultScaleCanvasResolutionFactor, // Factor by which we scale canvas resolution when we stop interacting (default is 1.0)
+            scaleCanvasResolutionFactor: payload.scaleCanvasResolutionFactor, // Factor by which we scale canvas resolution when we interact (default is 0.6)
+            delayBeforeRestore: payload.delayBeforeRestore, // When we stop interacting, delay before restoring normal render (default is true)
+            delayBeforeRestoreSeconds: payload.delayBeforeRestoreSeconds // The delay duration, in seconds (default is 0.5)
+        }));
     },
     /**
      * Add distance measurements plugin (DistanceMeasurementsPlugin)

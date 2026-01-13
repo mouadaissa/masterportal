@@ -27,6 +27,7 @@ describe("src/modules/bimViewer/store/gettersBimViewer.js", () => {
         xeokitPluginAnnotationLabelActive: null,
         xeokitPluginAnnotations: null,
         xeokitPluginBCFViewpoints: null,
+        xeokitPluginFastNav: null,
         loadedModels: [],
         sceneConfigs: [],
         sceneConfigSelected: {},
