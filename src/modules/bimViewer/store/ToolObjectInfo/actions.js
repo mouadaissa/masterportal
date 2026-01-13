@@ -31,15 +31,24 @@ const actions = {
                     pickedId = parent ? parent.id : event.entity.id;
 
                 if (event.entity.id !== rootGetters["Modules/BimViewer/ToolObjectInfo/pickedObjectId"]) {
+                    const xRayStatus = rootGetters["Modules/BimViewer/ToolXRay/xRayStatus"];
+
                     // Reset all objects of the current scene
                     if (!selectionModeActive) {
-                        scene.setObjectsXRayed(scene.objectIds, true);
+                        if (xRayStatus) {
+                            scene.setObjectsXRayed(scene.objectIds, true);
+                        }
+
                         commit("Modules/BimViewer/setSelectionModeActive", true, {root: true});
                     }
 
                     if (previousSelectedIds.length > 0) {
                         clearHighlightObjectNodes(previousSelectedIds);
-                        scene.setObjectsXRayed(previousSelectedIds, true);
+
+                        if (xRayStatus) {
+                            scene.setObjectsXRayed(previousSelectedIds, true);
+                        }
+
                         scene.setObjectsSelected(previousSelectedIds, false);
                     }
 
@@ -87,7 +96,6 @@ const actions = {
 
         const
             scene = rootGetters["Modules/BimViewer/xeokitViewer"].scene;
-            // treeView = rootGetters["Modules/BimViewer/xeokitPluginTreeView"];
 
         scene.setObjectsXRayed(scene.objectIds, false);
         scene.setObjectsSelected(scene.objectIds, false);

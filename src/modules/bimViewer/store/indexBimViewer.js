@@ -10,6 +10,7 @@ import ToolFilter from "./ToolFilter";
 import ToolSceneFit from "./ToolSceneFit";
 import ToolObjectInfo from "./ToolObjectInfo";
 import ToolSao from "./ToolSao";
+import ToolXRay from "./ToolXRay";
 
 export default {
     namespaced: true,
@@ -23,6 +24,7 @@ export default {
         ToolFilter,
         ToolSceneFit,
         ToolObjectInfo,
-        ToolSao
+        ToolSao,
+        ToolXRay
     }
 };

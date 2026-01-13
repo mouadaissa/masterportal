@@ -276,13 +276,23 @@ const actions = {
             });
 
             if (event.treeViewNode.objectId !== getters["ToolObjectInfo/pickedObjectId"]) {
+                const xRayStatus = rootGetters["Modules/BimViewer/ToolXRay/xRayStatus"];
+
                 if (!selectionModeActive) {
-                    scene.setObjectsXRayed(scene.objectIds, true);
+                    if (xRayStatus) {
+                        scene.setObjectsXRayed(scene.objectIds, true);
+                    }
+
                     commit("Modules/BimViewer/setSelectionModeActive", true, {root: true});
                 }
+
                 if (previousSelectedIds.length > 0) {
                     clearHighlightObjectNodes(previousSelectedIds);
-                    scene.setObjectsXRayed(previousSelectedIds, true);
+
+                    if (xRayStatus) {
+                        scene.setObjectsXRayed(previousSelectedIds, true);
+                    }
+
                     scene.setObjectsSelected(previousSelectedIds, false);
                 }
 

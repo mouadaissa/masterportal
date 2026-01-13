@@ -3,6 +3,7 @@ import {mapGetters, mapMutations} from "vuex";
 import ToolFilter from "./ToolFilter.vue";
 import ToolMeasurements from "./ToolMeasurements.vue";
 import ToolSao from "./ToolSao.vue";
+import ToolXRay from "./ToolXRay.vue";
 import ToolObjectInfo from "./ToolObjectInfo.vue";
 import ToolUpload from "./ToolUpload.vue";
 import ToolSceneReset from "./ToolSceneReset.vue";
@@ -21,6 +22,7 @@ export default {
         ToolUpload,
         ToolObjectInfo,
         ToolSao,
+        ToolXRay,
         ToolMeasurements,
         ToolFilter,
         IconButton
@@ -103,6 +105,8 @@ export default {
                 <ToolMeasurements ref="toolMeasurements" />
 
                 <ToolSao />
+
+                <ToolXRay />
 
                 <ToolFilter ref="toolFilter" />
             </div>

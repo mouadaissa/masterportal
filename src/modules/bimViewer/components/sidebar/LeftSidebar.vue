@@ -23,7 +23,8 @@ export default {
         ...mapGetters("Modules/BimViewer", [
             "loadedModels",
             "metaModels"
-        ])
+        ]),
+        ...mapGetters("Modules/BimViewer/ToolXRay", ["xRayStatus"])
     },
     methods: {
         ...mapActions("Modules/BimViewer", [
