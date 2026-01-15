@@ -14,6 +14,7 @@
 - LayerTree: The attribute `reverseLayer` can now be configured to reverse the layers behind the `addLayerButton`.
 - GetFeatureInfo: Added optional `gfiTitleAttribute` parameter to display a feature attribute value as GFI title instead of the layer name.
 - CoordToolkit: Added configurable parameter `keepMarkerVisible` to optionally keep the coordinate marker visible on the map after closing the tool (default: false).
+- Print: Added support for custom layout selection component via config.json parameter `customLayoutSelectionComponent`.
 
 ### Changed
 - WMS-Time:
@@ -73,6 +74,10 @@
 - WMS-Time:
     - The attributes `dimensionRange` and `dimensionRegex` can now be used to filter the values ​​that should be displayed in the time slider.
     - The attibute `staticDimensions` can now be configured and sent to the service when the WMS time layer is loaded.
+=======
+- Issue #1524: draw_old: Added documentation for drawSquareSettings.
+- WMS-Time: The attributes `dimensionRange` and `dimensionRegex` can now be used to filter the values ​​that should be displayed in the time slider.
+- CopyrightConstraints: Added Parameter `useLayerCswUrl` to use the CSW interface specified in the layers.
 - The following packages have been added:
   - devDependencies:
     - @vitejs/plugin-vue: ^6.0.3
