@@ -659,7 +659,7 @@
         "unselectedAllLayer": "Deactivate all layers in the {{folderName}} folder"
       },
       "name": "Topic selection",
-      "baselayers": "Baselayers",
+      "backgrounds": "Baselayers",
       "datalayer": "Subject data",
       "externalSubjectLayer": "External subject data",
       "selectAll": "Add all",
@@ -926,7 +926,8 @@
       "withInfoLabel": "With information",
       "withLegendLabel": "With legend",
       "predefinedLegendInfo": "The layer \"{{layerName}}\" contains a predefined legend.",
-      "predefinedLegendDownload": "This legend cannot be added to the print. You can download the predefined legend separately from the download menu."
+      "predefinedLegendDownload": "This legend cannot be added to the print. You can download the predefined legend separately from the download menu.",
+      "geoTiffWarning": "The GeoTiff source contains multiple sources, but Mapfish Print only supports one source per layer. Only the first source is used in the printout."
     },
     "routing": {
       "addWaypoint": "Add Waypoint",
@@ -1391,6 +1392,7 @@
       "district": "District",
       "description": "search for objects in a topic",
       "description_parcel": "Search for a parcel",
+      "deselectRow": "Deselect row",
       "fieldSelectionLabel": "Field Selection",
       "instancesSelectLabel": "Instance selection",
       "name": "WFS search",
@@ -1401,6 +1403,8 @@
       "resetButton": "Reset",
       "searchButton": "Search",
       "searchError": "Error while searching for the features: {{error}}.",
+      "selectRow": "Select row",
+      "selectedCount": "{{count}} object(s) selected",
       "showResultHeading": "Searchresults:",
       "userHelp": {
         "and": "and",
@@ -1408,7 +1412,8 @@
         "or": "or",
         "text": "The results of the search will fulfill the conditions / clauses {{userHelp}}. <br /> *Mandatory field"
       },
-      "wrongConfig": "The layer with the id \"{{id}}\" for the search instance \"{{title}}\" is not defined."
+      "wrongConfig": "The layer with the id \"{{id}}\" for the search instance \"{{title}}\" is not defined.",
+      "zoomToAllSelected": "Zoom to all selected objects"
     },
     "wfst": {
       "deleteInteraction": {
@@ -1489,6 +1494,9 @@
       }
     },
     "wmsTime": {
+      "layer": {
+         "errorTimeLayer": "Error while retrieving information for the layer with the id {{id}}: {{error}}"
+      },
       "layerSwiper": {
         "description": "To move the swiper one can use the mouse or the arrow keys. When using the left and right arrow keys the layer is moved {{amount}}px to the respective side.",
         "title": "Compare layers"

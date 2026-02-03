@@ -6,6 +6,7 @@ import axios from "axios";
 
 describe("src/core/js/layers/layer2dRasterWmsTime.js", () => {
     let attributes,
+        commitStub,
         origGetters,
         origDispatch,
         origCommit,
@@ -49,6 +50,7 @@ describe("src/core/js/layers/layer2dRasterWmsTime.js", () => {
         warnSpy = sinon.spy();
         sinon.stub(console, "error").callsFake(error);
         sinon.stub(console, "warn").callsFake(warnSpy);
+        commitStub = sinon.stub(store, "commit");
         sinon.stub(Layer2dRasterWmsTime.prototype, "requestCapabilities").returns(new Promise(resolve => resolve({status: 200, statusText: "OK", data: {}})));
         attributes = {
             name: "wmsTimeTestLayer",
@@ -69,7 +71,8 @@ describe("src/core/js/layers/layer2dRasterWmsTime.js", () => {
             isModuleAvailable: sinon.stub().returns(false),
             "Modules/WmsTime/layerSwiper": () => {
                 true;
-            }};
+            }
+        };
     });
 
     afterEach(() => {
@@ -127,123 +130,6 @@ describe("src/core/js/layers/layer2dRasterWmsTime.js", () => {
             step: {
                 year: "2"
             }
-        });
-    });
-    describe("determineDefault", () => {
-        it("configuredDefault is contained in timeRange", () => {
-            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-                timeRange = [
-                    "2021-12-25",
-                    "2022-03-25",
-                    "2022-06-23",
-                    "2022-08-20",
-                    "2022-10-26",
-                    "2023-02-08",
-                    "2023-06-13",
-                    "2023-09-16"
-                ],
-                extentDefault = "2023-09-16",
-                configuredDefault = "2022-06-23",
-                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
-
-            expect(result).to.be.equals(configuredDefault);
-        });
-
-        it("configuredDefault is 'current' return greatest date in timeRange", () => {
-            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-                timeRange = [
-                    "2021-12-25",
-                    "2022-03-25",
-                    "2022-06-23",
-                    "2022-08-20",
-                    "2022-10-26",
-                    "2023-02-08",
-                    "2023-06-13",
-                    "2023-09-16"
-                ],
-                extentDefault = "2023-09-16",
-                configuredDefault = "current",
-                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
-
-            expect(result).to.be.equals("2023-09-16");
-        });
-
-        it("configuredDefault is -5 return the element at this position", () => {
-            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-                timeRange = [
-                    "2021-12-25",
-                    "2022-03-25",
-                    "2022-06-23",
-                    "2022-08-20",
-                    "2022-10-26",
-                    "2023-02-08",
-                    "2023-06-13",
-                    "2023-09-16"
-                ],
-                extentDefault = "2023-09-16",
-                configuredDefault = -5,
-                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
-
-            expect(result).to.be.equals("2022-08-20");
-        });
-
-        it("configuredDefault is 0 return the first element", () => {
-            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-                timeRange = [
-                    "2021-12-25",
-                    "2022-03-25",
-                    "2022-06-23",
-                    "2022-08-20",
-                    "2022-10-26",
-                    "2023-02-08",
-                    "2023-06-13",
-                    "2023-09-16"
-                ],
-                extentDefault = "2023-09-16",
-                configuredDefault = 0,
-                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
-
-            expect(result).to.be.equals("2021-12-25");
-        });
-    });
-    it("extractExtentValues if they are in dimension", function () {
-        const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-            dimension = {
-                name: "time",
-                units: "ISO8601",
-                value: "2006/2018/P2Y"
-            };
-
-        expect(wmsTimeLayer.extractExtentValues(dimension)).deep.equals({
-            timeRange: ["2006", "2008", "2010", "2012", "2014", "2016", "2018"],
-            step: {
-                year: "2"
-            }
-        });
-    });
-    describe("createTimeRange", () => {
-        it("create an array with the time range", function () {
-            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-                min = "2006",
-                max = "2018",
-                step = {
-                    years: "2"
-                };
-
-            expect(wmsTimeLayer.createTimeRange(min, max, step)).to.be.an("array");
-            expect(wmsTimeLayer.createTimeRange(min, max, step)).includes("2006", "2008", "2010", "2012", "2014", "2016", "2018");
-        });
-
-        it("create an array with the time range", function () {
-            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
-                min = "2006",
-                max = "2018",
-                step = {
-                    years: "2"
-                };
-
-            expect(wmsTimeLayer.createTimeRange(min, max, step)).to.be.an("array");
-            expect(wmsTimeLayer.createTimeRange(min, max, step)).includes("2006", "2008", "2010", "2012", "2014", "2016", "2018");
         });
     });
 
@@ -334,6 +220,146 @@ describe("src/core/js/layers/layer2dRasterWmsTime.js", () => {
 
             expect(dimensionRangeList).to.be.an("array").that.is.empty;
             expect(warnSpy.calledOnce).to.be.true;
+        });
+    });
+
+    describe("createTimeRange", () => {
+        it("create an array with the time range", function () {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                min = "2006",
+                max = "2018",
+                step = {
+                    years: "2"
+                };
+
+            expect(wmsTimeLayer.createTimeRange(min, max, step)).to.be.an("array");
+            expect(wmsTimeLayer.createTimeRange(min, max, step)).includes("2006", "2008", "2010", "2012", "2014", "2016", "2018");
+        });
+
+        it("create an array with the time range", function () {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                min = "2006",
+                max = "2018",
+                step = {
+                    years: "2"
+                };
+
+            expect(wmsTimeLayer.createTimeRange(min, max, step)).to.be.an("array");
+            expect(wmsTimeLayer.createTimeRange(min, max, step)).includes("2006", "2008", "2010", "2012", "2014", "2016", "2018");
+        });
+    });
+
+    describe("determineDefault", () => {
+        it("configuredDefault is contained in timeRange", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                timeRange = [
+                    "2021-12-25",
+                    "2022-03-25",
+                    "2022-06-23",
+                    "2022-08-20",
+                    "2022-10-26",
+                    "2023-02-08",
+                    "2023-06-13",
+                    "2023-09-16"
+                ],
+                extentDefault = "2023-09-16",
+                configuredDefault = "2022-06-23",
+                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
+
+            expect(result).to.be.equals(configuredDefault);
+        });
+
+        it("configuredDefault is 'current' return greatest date in timeRange", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                timeRange = [
+                    "2021-12-25",
+                    "2022-03-25",
+                    "2022-06-23",
+                    "2022-08-20",
+                    "2022-10-26",
+                    "2023-02-08",
+                    "2023-06-13",
+                    "2023-09-16"
+                ],
+                extentDefault = "2023-09-16",
+                configuredDefault = "current",
+                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
+
+            expect(result).to.be.equals("2023-09-16");
+        });
+
+        it("configuredDefault is -5 return the element at this position", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                timeRange = [
+                    "2021-12-25",
+                    "2022-03-25",
+                    "2022-06-23",
+                    "2022-08-20",
+                    "2022-10-26",
+                    "2023-02-08",
+                    "2023-06-13",
+                    "2023-09-16"
+                ],
+                extentDefault = "2023-09-16",
+                configuredDefault = -5,
+                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
+
+            expect(result).to.be.equals("2022-08-20");
+        });
+
+        it("configuredDefault is 0 return the first element", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                timeRange = [
+                    "2021-12-25",
+                    "2022-03-25",
+                    "2022-06-23",
+                    "2022-08-20",
+                    "2022-10-26",
+                    "2023-02-08",
+                    "2023-06-13",
+                    "2023-09-16"
+                ],
+                extentDefault = "2023-09-16",
+                configuredDefault = 0,
+                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
+
+            expect(result).to.be.equals("2021-12-25");
+        });
+
+        it("should return timRange[0] and print a console.warn, if configuredDefault isn't include in timeRange", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                timeRange = [
+                    "2021-12-25",
+                    "2022-03-25",
+                    "2022-06-23",
+                    "2022-08-20",
+                    "2022-10-26",
+                    "2023-02-08",
+                    "2023-06-13",
+                    "2023-09-16"
+                ],
+                extentDefault = undefined,
+                configuredDefault = "2020-12-25",
+                result = wmsTimeLayer.determineDefault(timeRange, extentDefault, configuredDefault);
+
+            expect(result).to.be.equals("2021-12-25");
+            expect(warnSpy.calledOnce).to.be.true;
+        });
+    });
+
+    it("extractExtentValues if they are in dimension", function () {
+        const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+            dimension = {
+                name: "time",
+                units: "ISO8601",
+                value: "2006/2018/P2Y"
+            };
+
+        expect(wmsTimeLayer.extractExtentValues(dimension)).deep.equals({
+            timeRange: ["2006", "2008", "2010", "2012", "2014", "2016", "2018"],
+            step: {
+                year: "2"
+            }
         });
     });
 
@@ -578,6 +604,314 @@ describe("src/core/js/layers/layer2dRasterWmsTime.js", () => {
 
             expect(axiosGetStub.calledOnce).to.be.true;
             expect(axiosGetStub.firstCall.args[0]).to.equals(dimensionRange);
+        });
+    });
+
+    describe("prepareTimeSliderObject", () => {
+        it("should return the configured default value for input time and trigger addTimeSliderObject action without static dimensions", () => {
+            const time = {
+                    default: "2003",
+                    dimensionName: "time",
+                    extentName: "time"
+                },
+                filteredTimeRange = ["2001", "2002", "2003", "2004", "2005"],
+                timeSource = {
+                    default: "2005",
+                    name: "time",
+                    nearestValue: "0",
+                    units: "ISO8601",
+                    value: "2001/2025/P1Y"
+                },
+                staticDimensions = [],
+                step = {
+                    year: "1"
+                },
+                wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                defaultValue = wmsTimeLayer.prepareTimeSliderObject(time, filteredTimeRange, timeSource, staticDimensions, step, attributes);
+
+            expect(defaultValue).to.equals("2003");
+            expect(commitStub.calledOnce).to.be.true;
+            expect(commitStub.firstCall.args[0]).to.equals("Modules/WmsTime/addTimeSliderObject");
+            expect(commitStub.firstCall.args[1]).to.deep.equals(
+                {
+                    keyboardMovement: undefined,
+                    defaultValue: "2003",
+                    step: {
+                        year: "1"
+                    },
+                    timeRange: ["2001", "2002", "2003", "2004", "2005"],
+                    staticDimensions: {},
+                    layerId: "id"
+                }
+            );
+        });
+
+        it("should return the default value from service for input time and trigger addTimeSliderObject action without static dimensions", () => {
+            const time = {
+                    dimensionName: "time",
+                    extentName: "time"
+                },
+                filteredTimeRange = ["2001", "2002", "2003", "2004", "2005"],
+                timeSource = {
+                    default: "2005",
+                    name: "time",
+                    nearestValue: "0",
+                    units: "ISO8601",
+                    value: "2001/2025/P1Y"
+                },
+                staticDimensions = [],
+                step = {
+                    year: "1"
+                },
+                wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                defaultValue = wmsTimeLayer.prepareTimeSliderObject(time, filteredTimeRange, timeSource, staticDimensions, step, attributes);
+
+            expect(defaultValue).to.equals("2005");
+            expect(commitStub.calledOnce).to.be.true;
+            expect(commitStub.firstCall.args[0]).to.equals("Modules/WmsTime/addTimeSliderObject");
+            expect(commitStub.firstCall.args[1]).to.deep.equals(
+                {
+                    keyboardMovement: undefined,
+                    defaultValue: "2005",
+                    step: {
+                        year: "1"
+                    },
+                    timeRange: ["2001", "2002", "2003", "2004", "2005"],
+                    staticDimensions: {},
+                    layerId: "id"
+                }
+            );
+        });
+
+        it("should return the default value from service for input time and trigger addTimeSliderObject action with static dimensions", () => {
+            const time = {
+                    dimensionName: "time",
+                    extentName: "time"
+                },
+                filteredTimeRange = ["2001", "2002", "2003", "2004", "2005"],
+                timeSource = {
+                    default: "2005",
+                    name: "time",
+                    nearestValue: "0",
+                    units: "ISO8601",
+                    value: "2001/2025/P1Y"
+                },
+                staticDimensions = [
+                    {
+                        default: "2.0",
+                        name: "elevation",
+                        unitSymbol: "m",
+                        units: "EPSG:5030",
+                        value: "2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0"
+                    },
+                    {
+                        default: "2026-01-09T06:00:00.000Z",
+                        name: "REFERENCE_TIME",
+                        units: "ISO8601",
+                        value: "2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z"
+                    }
+                ],
+                step = {
+                    year: "1"
+                },
+                wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                defaultValue = wmsTimeLayer.prepareTimeSliderObject(time, filteredTimeRange, timeSource, staticDimensions, step, attributes);
+
+            expect(defaultValue).to.equals("2005");
+            expect(commitStub.calledOnce).to.be.true;
+            expect(commitStub.firstCall.args[0]).to.equals("Modules/WmsTime/addTimeSliderObject");
+            expect(commitStub.firstCall.args[1]).to.deep.equals(
+                {
+                    keyboardMovement: undefined,
+                    defaultValue: "2005",
+                    step: {
+                        year: "1"
+                    },
+                    timeRange: ["2001", "2002", "2003", "2004", "2005"],
+                    staticDimensions: {
+                        "ELEVATION": "2.0",
+                        "REFERENCE_TIME": "2026-01-08T00:00:00.000Z"
+                    },
+                    layerId: "id"
+                }
+            );
+        });
+    });
+
+    describe("retrieveStaticDimensions", () => {
+        it("should return the static dimensions attributes from layer node", () => {
+            const staticDimensionsNames = ["elevation", "REFERENCE_TIME"],
+                layerNode = new DOMParser().parseFromString("<Layer queryable='1' opaque='0'>"
+                    + "<Dimension name='time' default='current' units='ISO8601'>2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H</Dimension>"
+                    + "<Dimension name='elevation' default='2.0' units='EPSG:5030' unitSymbol='m'>2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0</Dimension>"
+                    + "<Dimension name='REFERENCE_TIME' default='2026-01-09T06:00:00.000Z' units='ISO8601'>2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z</Dimension>"
+                    + "</Layer>", "text/xml").documentElement,
+                wmsTimeLayer = new Layer2dRasterWmsTime(attributes);
+
+            expect(wmsTimeLayer.retrieveStaticDimensions(staticDimensionsNames, layerNode)).to.deep.equals(
+                [
+                    {
+                        value: "2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0",
+                        name: "elevation",
+                        default: "2.0",
+                        units: "EPSG:5030",
+                        unitSymbol: "m"
+                    },
+                    {
+                        name: "REFERENCE_TIME",
+                        default: "2026-01-09T06:00:00.000Z",
+                        units: "ISO8601",
+                        value: "2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z"
+                    }
+                ]
+            );
+        });
+
+        it("should return the an empty array, if input param staticDimensions is empty", () => {
+            const staticDimensionsNames = [],
+                layerNode = new DOMParser().parseFromString("<Layer queryable='1' opaque='0'>"
+                    + "<Dimension name='time' default='current' units='ISO8601'>2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H</Dimension>"
+                    + "<Dimension name='elevation' default='2.0' units='EPSG:5030' unitSymbol='m'>2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0</Dimension>"
+                    + "<Dimension name='REFERENCE_TIME' default='2026-01-09T06:00:00.000Z' units='ISO8601'>2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z</Dimension>"
+                    + "</Layer>", "text/xml").documentElement,
+                wmsTimeLayer = new Layer2dRasterWmsTime(attributes);
+
+            expect(wmsTimeLayer.retrieveStaticDimensions(staticDimensionsNames, layerNode)).to.be.an("array").that.is.empty;
+        });
+
+        it("should return the an empty array and print a console.warn, if the static dimension doesn't exist in the layernode", () => {
+            const staticDimensionsNames = ["elevation"],
+                layerNode = new DOMParser().parseFromString("<Layer queryable='1' opaque='0'>"
+                    + "<Dimension name='time' default='current' units='ISO8601'>2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H</Dimension>"
+                    + "</Layer>", "text/xml").documentElement,
+                wmsTimeLayer = new Layer2dRasterWmsTime(attributes);
+
+            expect(wmsTimeLayer.retrieveStaticDimensions(staticDimensionsNames, layerNode)).to.be.an("array").that.is.empty;
+            expect(warnSpy.calledOnce).to.be.true;
+        });
+    });
+
+    describe("retrieveTimeData ", () => {
+        it("should return dimension, extent and staticDimensions time data", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                xmlCapabilities = "<WMS_Capabilities xmlns:inspire_vs='http://inspire.ec.europa.eu/schemas/inspire_vs/1.0' xmlns:inspire_common='http://inspire.ec.europa.eu/schemas/common/1.0' xmlns='http://www.opengis.net/wms' xmlns:xlink='http://www.w3.org/1999/xlink' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' version='1.3.0' updateSequence='23709' xsi:schemaLocation='http://www.opengis.net/wms https://maps.dwd.de/geoserver/schemas/wms/1.3.0/capabilities_1_3_0.xsd http://inspire.ec.europa.eu/schemas/inspire_vs/1.0 https://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd'>"
+                    + "<Capability>"
+                    + "<Layer queryable='1' opaque='0'>"
+                    + "<Name>Icon-eu_reg00625_fd_gl_T</Name>"
+                    + "<Dimension name='time' default='current' units='ISO8601'>2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H</Dimension>"
+                    + "<Dimension name='elevation' default='2.0' units='EPSG:5030' unitSymbol='m'>2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0</Dimension>"
+                    + "<Dimension name='REFERENCE_TIME' default='2026-01-09T06:00:00.000Z' units='ISO8601'>2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z</Dimension>"
+                    + "</Layer>"
+                    + "</Capability>"
+                    + "</WMS_Capabilities>",
+                layerName = "Icon-eu_reg00625_fd_gl_T",
+                timeSpecification = {
+                    dimensionName: "time",
+                    extentName: "time",
+                    staticDimensions: {
+                        elevation: true,
+                        REFERENCE_TIME: true
+                    }
+                };
+
+            expect(wmsTimeLayer.retrieveTimeData(xmlCapabilities, layerName, timeSpecification)).to.deep.equals(
+                {
+                    dimension: {
+                        default: "current",
+                        name: "time",
+                        units: "ISO8601",
+                        value: "2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H"
+                    },
+                    extent: null,
+                    staticDimensions: [
+                        {
+                            default: "2.0",
+                            name: "elevation",
+                            unitSymbol: "m",
+                            units: "EPSG:5030",
+                            value: "2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0"
+                        },
+                        {
+                            default: "2026-01-09T06:00:00.000Z",
+                            name: "REFERENCE_TIME",
+                            units: "ISO8601",
+                            value: "2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z"
+                        }
+                    ]
+                }
+            );
+        });
+
+        it("should return dimension, extent and staticDimension as empty array, if no staticDimensions are configured", () => {
+            const wmsTimeLayer = new Layer2dRasterWmsTime(attributes),
+                xmlCapabilities = "<WMS_Capabilities xmlns:inspire_vs='http://inspire.ec.europa.eu/schemas/inspire_vs/1.0' xmlns:inspire_common='http://inspire.ec.europa.eu/schemas/common/1.0' xmlns='http://www.opengis.net/wms' xmlns:xlink='http://www.w3.org/1999/xlink' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' version='1.3.0' updateSequence='23709' xsi:schemaLocation='http://www.opengis.net/wms https://maps.dwd.de/geoserver/schemas/wms/1.3.0/capabilities_1_3_0.xsd http://inspire.ec.europa.eu/schemas/inspire_vs/1.0 https://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd'>"
+                    + "<Capability>"
+                    + "<Layer queryable='1' opaque='0'>"
+                    + "<Name>Icon-eu_reg00625_fd_gl_T</Name>"
+                    + "<Dimension name='time' default='current' units='ISO8601'>2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H</Dimension>"
+                    + "<Dimension name='elevation' default='2.0' units='EPSG:5030' unitSymbol='m'>2.0,50.0,100.0,150.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0</Dimension>"
+                    + "<Dimension name='REFERENCE_TIME' default='2026-01-09T06:00:00.000Z' units='ISO8601'>2026-01-08T00:00:00.000Z,2026-01-08T06:00:00.000Z,2026-01-08T12:00:00.000Z,2026-01-08T18:00:00.000Z,2026-01-09T00:00:00.000Z,2026-01-09T06:00:00.000Z</Dimension>"
+                    + "</Layer>"
+                    + "</Capability>"
+                    + "</WMS_Capabilities>",
+                layerName = "Icon-eu_reg00625_fd_gl_T",
+                timeSpecification = {
+                    dimensionName: "time",
+                    extentName: "time"
+                };
+
+            expect(wmsTimeLayer.retrieveTimeData(xmlCapabilities, layerName, timeSpecification)).to.deep.equals(
+                {
+                    dimension: {
+                        default: "current",
+                        name: "time",
+                        units: "ISO8601",
+                        value: "2026-01-08T00:00:00.000Z/2026-01-14T06:00:00.000Z/PT1H"
+                    },
+                    extent: null,
+                    staticDimensions: []
+                }
+            );
+        });
+    });
+
+    describe("updateTime", () => {
+        it("should update the params TIME and staticDimension in layerSource", () => {
+            const id = "Icon-eu_reg00625_fd_gl_T_3",
+                newValue = "2026-01-12T11:00:00.000Z",
+                staticDimensions = {
+                    elevation: "2.0",
+                    REFERENCE_TIME: "2026-01-11T00:00:00.000Z"
+                },
+                wmsTimeLayer = new Layer2dRasterWmsTime({...attributes, id}),
+                updateParamsSpy = sinon.spy(wmsTimeLayer.getLayerSource(), "updateParams");
+
+            wmsTimeLayer.updateTime(id, newValue, staticDimensions);
+
+            expect(updateParamsSpy.calledOnce).to.be.true;
+            expect(updateParamsSpy.firstCall.args[0]).to.deep.equals(
+                {
+                    TIME: "2026-01-12T11:00:00.000Z",
+                    elevation: "2.0",
+                    REFERENCE_TIME: "2026-01-11T00:00:00.000Z"
+                }
+            );
+        });
+
+        it("should update the params TIME without staticDimension in layerSource, if staticDimensions were not passed", () => {
+            const id = "Icon-eu_reg00625_fd_gl_T_3",
+                newValue = "2026-01-12T11:00:00.000Z",
+                wmsTimeLayer = new Layer2dRasterWmsTime({...attributes, id}),
+                updateParamsSpy = sinon.spy(wmsTimeLayer.getLayerSource(), "updateParams");
+
+            wmsTimeLayer.updateTime(id, newValue);
+
+            expect(updateParamsSpy.calledOnce).to.be.true;
+            expect(updateParamsSpy.firstCall.args[0]).to.deep.equals(
+                {
+                    TIME: "2026-01-12T11:00:00.000Z"
+                }
+            );
         });
     });
 });

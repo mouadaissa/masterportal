@@ -8,7 +8,8 @@ import WfsSearchModule from "@modules/wfsSearch/store/indexWfsSearch.js";
 config.global.mocks.$t = key => key;
 
 describe("src/modules/wfsSearch/components/WfsSearchField.vue", () => {
-    let store;
+    let store,
+        wrapper;
 
     beforeEach(() => {
         store = createStore({
@@ -24,8 +25,12 @@ describe("src/modules/wfsSearch/components/WfsSearchField.vue", () => {
         });
     });
 
+    afterEach(() => {
+        wrapper.unmount();
+    });
+
     it("renders an input element with fitting label", () => {
-        const wrapper = mount(WfsSearchField, {
+        wrapper = mount(WfsSearchField, {
             global: {
                 plugins: [store]
             },
@@ -42,18 +47,18 @@ describe("src/modules/wfsSearch/components/WfsSearchField.vue", () => {
     });
 
     it("renders a select element for the value when given options", () => {
-        const wrapper = mount(WfsSearchField, {
-                global: {
-                    plugins: [store]
-                },
-                props: {
-                    fieldId: "fieldId",
-                    fieldName: "fieldName",
-                    inputLabel: "inputLabel",
-                    options: ["Option A", "Option B"]
-                }
-            }),
-            options = wrapper.findAll("option");
+        wrapper = mount(WfsSearchField, {
+            global: {
+                plugins: [store]
+            },
+            props: {
+                fieldId: "fieldId",
+                fieldName: "fieldName",
+                inputLabel: "inputLabel",
+                options: ["Option A", "Option B"]
+            }
+        });
+        const options = wrapper.findAll("option");
 
         expect(wrapper.find("select").exists()).to.be.true;
         expect(wrapper.find("label").text()).to.equal("inputLabel");
@@ -64,7 +69,7 @@ describe("src/modules/wfsSearch/components/WfsSearchField.vue", () => {
     });
 
     it("renders a label with string that contains '*'", () => {
-        const wrapper = mount(WfsSearchField, {
+        wrapper = mount(WfsSearchField, {
             global: {
                 plugins: [store]
             },
@@ -79,87 +84,157 @@ describe("src/modules/wfsSearch/components/WfsSearchField.vue", () => {
         expect(wrapper.find("label").text()).to.equals("common:modules.wfsSearch.parcelNumber*");
     });
 
-    it("reset value if options changed", async () => {
-        store.commit("Modules/WfsSearch/setInstances", [{currentInstance: {addedOptions: ["", "fln"]},
-            literals: [
-                {
-                    clause: {
-                        type: "and",
-                        literals: [
-                            {
-                                field: {
-                                    "fieldName": "gmk",
-                                    "inputLabel": "Gemarkung",
-                                    "required": true,
-                                    "options": "",
-                                    "usesId": true,
-                                    "queryType": "equal"
-                                }
-                            },
-                            {
-                                "field": {
-                                    "fieldName": "fln",
-                                    "inputLabel": "Flurnummer",
-                                    "required": true,
-                                    "options": "fln",
-                                    "queryType": "equal"
-                                }
-                            }
-                        ]
-                    }
+    describe("reset fields", () => {
+
+        beforeEach(() => {
+            store.commit("Modules/WfsSearch/setParsedSource", {
+                Gemarkung1: {
+                    id: "1",
+                    fln: [
+                        {
+                            id: "11"
+                        }]
+                },
+                Gemarkung2: {
+                    id: "2",
+                    fln: [
+                        {
+                            id: "22"
+                        },
+                        {
+                            id: "11"
+                        }
+                    ]
                 }
-            ]}]);
-        store.commit("Modules/WfsSearch/setParsedSource", {
-            Gemarkung1: {
-                id: "1",
-                fln: [
+            });
+        });
+
+        it("reset value if options changed - options and fieldName are equals in 2. literal", async () => {
+            store.commit("Modules/WfsSearch/setInstances", [{currentInstance: {addedOptions: ["", "fln"]},
+                literals: [
                     {
-                        id: "11"
-                    }]
-            },
-            Gemarkung2: {
-                id: "2",
-                fln: [
-                    {
-                        id: "22"
-                    },
-                    {
-                        id: "11"
+                        clause: {
+                            type: "and",
+                            literals: [
+                                {
+                                    field: {
+                                        "fieldName": "gmk",
+                                        "inputLabel": "Gemarkung",
+                                        "required": true,
+                                        "options": "",
+                                        "usesId": true,
+                                        "queryType": "equal"
+                                    }
+                                },
+                                {
+                                    "field": {
+                                        "fieldName": "fln",
+                                        "inputLabel": "Flurnummer",
+                                        "required": true,
+                                        "options": "fln",
+                                        "queryType": "equal"
+                                    }
+                                }
+                            ]
+                        }
                     }
-                ]
-            }
+                ]}]);
+
+            wrapper = mount(WfsSearchField, {
+                global: {
+                    plugins: [store]
+                },
+                props: {
+                    fieldId: "fieldId",
+                    fieldName: "fln",
+                    inputLabel: "common:modules.wfsSearch.parcelNumber*",
+                    options: "fln",
+                    parameterIndex: 0
+                }
+            });
+
+            store.commit("Modules/WfsSearch/setSelectedOptions", {
+                options: "",
+                index: 0,
+                value: "1"
+            });
+
+            await wrapper.vm.valueChanged("{\"value\":\"11\",\"index\":0}");
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.vm.value).to.equals("11");
+            store.commit("Modules/WfsSearch/setSelectedOptions", {
+                options: "",
+                index: 1,
+                value: "2"
+            });
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.vm.value).to.equals(undefined);
         });
 
-        const wrapper = mount(WfsSearchField, {
-            global: {
-                plugins: [store]
-            },
-            props: {
-                fieldId: "fieldId",
-                fieldName: "fln",
-                inputLabel: "common:modules.wfsSearch.parcelNumber*",
-                options: "fln",
-                parameterIndex: 0
-            }
+        it("reset value if options are not same than fieldName in 2. literal", async () => {
+            store.commit("Modules/WfsSearch/setInstances", [{currentInstance: {addedOptions: ["", "fln"]},
+                literals: [
+                    {
+                        clause: {
+                            type: "and",
+                            literals: [
+                                {
+                                    field: {
+                                        "fieldName": "gmk",
+                                        "inputLabel": "Gemarkung",
+                                        "required": true,
+                                        "options": "",
+                                        "usesId": true,
+                                        "queryType": "equal"
+                                    }
+                                },
+                                {
+                                    "field": {
+                                        "fieldName": "FLN",
+                                        "inputLabel": "Flurnummer",
+                                        "required": true,
+                                        "options": "fln",
+                                        "queryType": "equal"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]}]);
+
+            wrapper = mount(WfsSearchField, {
+                global: {
+                    plugins: [store]
+                },
+                props: {
+                    fieldId: "fieldId",
+                    fieldName: "fln",
+                    inputLabel: "common:modules.wfsSearch.parcelNumber*",
+                    options: "fln",
+                    parameterIndex: 0
+                }
+            });
+
+            store.commit("Modules/WfsSearch/setSelectedOptions", {
+                options: "",
+                index: 0,
+                value: "1"
+            });
+
+            await wrapper.vm.valueChanged("{\"value\":\"11\",\"index\":0}");
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.vm.value).to.equals("11");
+            store.commit("Modules/WfsSearch/setSelectedOptions", {
+                options: "",
+                index: 1,
+                value: "2"
+            });
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.vm.value).to.equals(undefined);
         });
-
-        store.commit("Modules/WfsSearch/setSelectedOptions", {
-            options: "",
-            index: 0,
-            value: "1"
-        });
-
-        await wrapper.vm.valueChanged("{\"value\":\"11\",\"index\":0}");
-        await wrapper.vm.$nextTick();
-
-        expect(wrapper.vm.value).to.equals("11");
-        store.commit("Modules/WfsSearch/setSelectedOptions", {
-            options: "",
-            index: 1,
-            value: "2"
-        });
-        await wrapper.vm.$nextTick();
-
-        expect(wrapper.vm.value).to.equals(undefined);
     });
 });

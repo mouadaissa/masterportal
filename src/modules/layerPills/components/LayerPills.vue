@@ -13,7 +13,8 @@ export default {
     data () {
         return {
             showAllLayers: false,
-            showToggleButton: false
+            showToggleButton: false,
+            resizeObserver: null
         };
     },
     computed: {
@@ -23,7 +24,8 @@ export default {
             "configPaths",
             "mobileOnly",
             "type",
-            "visibleSubjectDataLayers"
+            "visibleSubjectDataLayers",
+            "hidden"
         ]),
         ...mapGetters("Modules/LayerTree", ["layerTreeSortedLayerConfigs"]),
         ...mapGetters("Maps", ["mode"]),
@@ -37,6 +39,24 @@ export default {
                 currentMainMenuWidth: this.currentMainMenuWidth,
                 currentSecondaryMenuWidth: this.currentSecondaryMenuWidth
             };
+        },
+        /**
+         * Returns all visible subject data layers in the correct display order
+         * for the LayerPills component.
+         * The order is primarily defined by the LayerTree configuration
+         * (`layerTreeSortedLayerConfigs`). Layers that are visible but not part
+         * of the LayerTree (e.g. `showInLayerTree: false`) are appended afterwards
+         * to maintain backward compatibility.
+         * @returns {Array<Object>} Sorted list of visible layer configuration objects
+         */
+        sortedVisibleLayerPills () {
+            const treeLayers = this.layerTreeSortedLayerConfigs,
+                visible = this.visibleSubjectDataLayerConfigs;
+
+            return [
+                ...treeLayers.filter(l => visible.some(v => v.id === l.id)),
+                ...visible.filter(v => !treeLayers.some(l => l.id === v.id))
+            ];
         }
     },
     watch: {
@@ -45,12 +65,8 @@ export default {
          * @returns {void}
          */
         visibleSubjectDataLayerConfigs: {
-            handler (newVal) {
-                const sortedByTree = this.layerTreeSortedLayerConfigs.filter(
-                    l => newVal.some(n => n.id === l.id)
-                );
-
-                this.setVisibleLayers(sortedByTree, this.mode);
+            handler () {
+                this.setVisibleLayers(this.sortedVisibleLayerPills, this.mode);
             },
             deep: true
         },
@@ -86,11 +102,40 @@ export default {
 
         this.setVisibleLayers(sortedByTree, this.mode);
     },
+    mounted () {
+        this.setupResizeObserver();
+    },
+    beforeUnmount () {
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+        }
+    },
     methods: {
         ...mapMutations("Modules/LayerPills", ["setVisibleSubjectDataLayers", "setActive"]),
         ...mapMutations(["setVisibleSubjectDataLayerConfigs"]),
         ...mapActions(["initializeModule", "replaceByIdInLayerConfig"]),
         ...mapActions("Modules/LayerInformation", ["startLayerInformation"]),
+
+        /**
+         * Initializes and registers a ResizeObserver for the layer pills container.
+         * Ensures that the observer is created only once and only after the container
+         * element is available in the DOM. The observer recalculates the visibility
+         * of the toggle button whenever the container size changes.
+         *
+         * @returns {void}
+         */
+        setupResizeObserver () {
+            if (
+                !this.resizeObserver &&
+                this.$refs.layerPillsContainer &&
+                typeof ResizeObserver !== "undefined"
+            ) {
+                this.resizeObserver = new ResizeObserver(() => {
+                    this.setToggleButtonVisibility();
+                });
+                this.resizeObserver.observe(this.$refs.layerPillsContainer);
+            }
+        },
 
         /**
          * Sets the Layers to be shown as Buttons
@@ -149,15 +194,21 @@ export default {
          */
         setToggleButtonVisibility () {
             this.$nextTick(() => {
+                this.setupResizeObserver();
                 const container = this.$refs.layerPillsContainer,
-                    pills = container?.querySelectorAll(".nav-item");
+                    pills = container?.querySelectorAll(".nav-item"),
+                    pillWidth = pills?.[0]
+                        ? (pills[0].offsetWidth + 10) * this.visibleSubjectDataLayers.length
+                        : 0,
+                    containerWidth = container?.querySelector(".nav-pills")
+                        ? container.querySelector(".nav-pills").getBoundingClientRect().width
+                        : 0;
 
-                if (container && pills && pills[0]) {
-                    const pillWidth = (pills[0].offsetWidth + 10) * this.visibleSubjectDataLayers.length,
-                        containerWidth = container?.querySelectorAll(".nav-pills")[0].getBoundingClientRect().width;
-
-                    this.showToggleButton = pillWidth > containerWidth;
+                if (!container || !pills || !pills[0]) {
+                    this.showToggleButton = false;
+                    return;
                 }
+                this.showToggleButton = pillWidth > containerWidth;
             });
         }
     }
@@ -167,7 +218,7 @@ export default {
 
 <template>
     <div
-        v-if="visibleSubjectDataLayers.length > 0 && active"
+        v-if="visibleSubjectDataLayers.length > 0 && active && !hidden"
         id="layer-pills"
         ref="layerPillsContainer"
         class="layer-pills-container"

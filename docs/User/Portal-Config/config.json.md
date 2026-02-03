@@ -1558,6 +1558,7 @@ Definition of classes that should be considered with the results.
 
 |Name|Required|Type|Default|Description|Expert|
 |----|--------|----|-------|-----------|------|
+|displayName|no|String||Display name for the search result category. If set, this will be displayed instead of the `name` in the search result list. Can also be an i18next translation key (e.g., `"common:modules.searchBar.type.address"`).|false|
 |icon|no|String|"bi-signpost-2"|Class visualization by a icon|false|
 |name|yes|String||Class name|false|
 |zoom|no|String|"center"|Defines how to zoom to a hit on selection. If `center` is chosen, the center coordinate (`cx`, `cy`) is zoomed to and a marker is placed. If `bbox` is chosen, the LocationFinder's given BoundingBox (`xmin`, `ymin`, `xmax`, `ymax`) is zoomed to, and no marker is shown.|false|
@@ -1571,14 +1572,17 @@ Definition of classes that should be considered with the results.
     "classes": [
         {
 			"name": "Haltestelle",
+			"displayName": "Public Transport Stop",
 			"icon": "bi-record-circle"
 		},
 		{
 			"name": "Adresse",
+			"displayName": "common:modules.searchBar.type.address",
 			"icon": "bi-house-door-fill"
 		},
 		{
 			"name": "Straßenname",
+			"displayName": "Street",
 			"zoom": "bbox"
 		}
     ]
@@ -1925,34 +1929,35 @@ Modules can be divided into sections. In the menu, sections are divided with a h
 [inherits]: # (portalConfig.menu.sections.modules)
 
 This module displays specific portal information like description, Masterportal version, Metadata.
+If `cswUrl` is configured, the following properties are not displayed: `abstractText`, `contact`, `title`.
 
 |Name|Required|Type|Default|Description|Expert|
 |----|-------------|---|-------|------------|------|
 |icon|no|String|"bi-info-circle"|Icon that is shown in front of the module-name in the menu. For selection see **[Bootstrap Icons](https://icons.getbootstrap.com/)**|false|
 |name|no|String|"common:modules.about.name"|Name of the module in the menu.|false|
 |type|yes|String|"about"|The type of the module. Defines which module is configured.|false|
-|abstractText|no|String|""|Description of the portal|false|
-|contact|no|String|null|Metadata contact information|false|
-|cswUrl|no|String|""|Metadata URL|false|
+|abstractText|no|String|""|Description text of the portal, only displayed if `cswUrl` is not set. May contain HTML elements.|false|
+|contact|no|**[contact](#portalconfigmenusectionsmodulesaboutcontact)**|null|Metadata contact information is only displayed if `cswUrl` is not set.|false|
+|cswUrl|no|String|""|Metadata URL to load the information to be displayed. Then `abstractText`, `contact`, `title` will not be displayed.|false|
 |logo|no|Boolean/String|"../../src/assets/img/Logo_Masterportal.svg"|Path to the logo. With `false` the logo is hidden.|false|
 |logoLink|no|String|"https://masterportal.org"|Link that opens in a new tab when you click on the logo.|false|
 |logoText|no|String|"Masterportallogo"|Alternative text that is displayed if the logo cannot be displayed.|false|
-|metaDataCatalogueId|no|String|"2"|Id of the metadata service|false|
-|metaId|no|String|""|Id of the metadata object|false|
-|metaUrl|no|String|""|URL of the metadata object|false|
-|noMetadataLoaded|no|String|""|Text if no metadata is shown|false|
-|showAdditionalMetaData|no|Boolean|true|Metadata link to show extended metadata|false|
-|title|no|String|""|Metadata title |false|
+|metaDataCatalogueId|no|String|"2"|Id of the metadata service.|false|
+|metaId|no|String|""|Id of the metadata object.|false|
+|metaUrl|no|String|""|URL of the metadata object.|false|
+|noMetadataLoaded|no|String|""|Text if no metadata is shown.|false|
+|showAdditionalMetaData|no|Boolean|true|Metadata link to show extended metadata.|false|
+|title|no|String|""|Title of the metadata. Only displayed if `cswUrl` is not set. May contain HTML elements. |false|
 |version|no|Boolean/String|true|Version specification of the master portal. With `true` the master portal version is determined automatically. With `false` the version is hidden.|false|
 |versionLink|no|String|"https://bitbucket.org/geowerkstatt-hamburg/masterportal/downloads/"|Link that opens in a new tab when you click on the version.|false|
-|ustId|no|String|""|Sales tax identification number in accordance with Section 27 of the Sales Tax Act|false|
-|privacyStatementText|no|String|"common:modules.about.privacyStatementText"|Text for data privacy section|false|
-|privacyStatementUrl|no|String|""|URL to data privacy policy site|false|
-|accessibilityText|no|String|"common:modules.about.accessibilityText"|Text for accessibility section|false|
-|accessibilityUrl|no|String|""|URL to the accessibility statement site|false|
-|hideImprintInFooter|no|Boolean|false|If true, the imprint link to the about module is hidden in the footer, provided the about module exists.|false|
+|ustId|no|String|""|Sales tax identification number in accordance with Section 27 of the Sales Tax Act.|false|
+|privacyStatementText|no|String|"common:modules.about.privacyStatementText"|.|false|
+|privacyStatementUrl|no|String|""|URL to data privacy policy site.|false|
+|accessibilityText|no|String|"common:modules.about.accessibilityText"|Text for accessibility section.|false|
+|accessibilityUrl|no|String|""|URL to the accessibility statement site.|false|
+|hideImprintInFooter|no|Boolean|false|If true, the imprint link to the about module is hidden in the footer.|false|
 
-```json title="Example"
+```json title="Example with cswUrl"
 {
     "icon": "bi-cloud-circle",
     "name": "common:modules.about.name",
@@ -1960,8 +1965,51 @@ This module displays specific portal information like description, Masterportal 
     "cswUrl": "https://metaver.de/csw",
     "metaUrl": "https://metaver.de/trefferanzeige?docuuid=40D48B03-AD1D-407B-B04D-B5BC6855BE15",
     "metaId": "40D48B03-AD1D-407B-B04D-B5BC6855BE15",
+    "privacyStatementText": "Text for privacy statement.",
+    "privacyStatementUrl": "https://geodienste.hamburg.de/lgv-config/about-files/privacyStatement.pdf",
+    "accessibilityText": "Text for accessibility.",
+    "accessibilityUrl": "https://geodienste.hamburg.de/lgv-config/about-files/accessibility.pdf",
     "hideImprintInFooter": true
 }
+```
+```json title="Example without cswUrl and meta data"
+{
+    "type": "about",
+    "title": "Portal name",
+    "abstractText": "Description of the portal<br><br>1st line<br>2nd line",
+    "contact": {
+                    "name": "testname",
+                    "street": "street",
+                    "postalCode": "postalCode",
+                    "city": "city",
+                    "email": "geoservice@example.de"
+                }
+}
+```
+
+***
+###### portalConfig.menu.sections.modules.about.contact {data-toc-label='Contact'}
+Metadata contact information is only displayed if `cswUrl` is not set.
+
+|Name|Required|Type|Default|Description|Expert|
+|----|-------------|---|-------|------------|------|
+|city|no|String||The city.|false|
+|email|no|String||The email-address.|false|
+|name|no|String||The name.|false|
+|positionName|no|String[]||List of positions. Entries may contain HTML elements.|false|
+|postalCode|no|String||The postcode.|false|
+|street|no|String||The street.|false|
+
+**Beispiel**
+
+```json
+{
+    "name": "testname",
+    "positionName": ["<small>Abteilung A</small>", "<small>Teamlead</small>"],
+    "street": "Straße",
+    "postalCode": "PLZ",
+    "city": "Stadt",
+    "email": "geoservice@example.de"
 ```
 
 ***
@@ -5481,6 +5529,91 @@ With the VectorTile layer a dropped preview image is displayed, with WMS and WMT
 
 ***
 
+#### layerConfig.elements.layers.customLayerIcon {data-toc-label='Custom Layer Icon'}
+
+[inherits]: # (layerConfig.elements.layers)
+
+Adds a custom action button to a layer in the layer tree. The button can execute Masterportal actions.
+
+|Name|Required|Type|Default|Description|Expert|
+|----|--------|----|-------|-----------|------|
+|type|yes|String|"customLayerIcon"|Type identifier for this feature.|false|
+|description|yes|String||Description text shown as tooltip.|false|
+|icon|yes|String||Bootstrap icon class for the button. For selection see **[Bootstrap Icons](https://icons.getbootstrap.com/)**.|false|
+|execute|yes|**[execute](#layerconfigelementslayerscustomlayericonexecute)**||Configuration of the action to execute when clicked.|false|
+
+**Example**
+
+```json
+{
+    "id": "orange_baenke",
+    "name": "Orangene Bänke",
+    "visibility": false,
+    "customLayerIcon": {
+        "type": "customLayerIcon",
+        "description": "Datensätze zum Thema anzeigen",
+        "icon": "bi-box-arrow-in-right",
+        "execute": {
+            "action": "Modules/UdpThemaAppV2/loadLayer",
+            "payload": {
+                "layerId": "orange_baenke"
+            }
+        }
+    }
+}
+```
+
+***
+
+##### layerConfig.elements.layers.customLayerIcon.execute {data-toc-label='Execute'}
+
+Action configuration for the custom layer icon.
+
+|Name|Required|Type|Default|Description|Expert|
+|----|--------|----|-------|-----------|------|
+|action|yes|String||Action path to execute (e.g., "Modules/ModuleName/actionName").|false|
+|payload|no|**[Payload](#layerconfigelementslayerscustomlayericonexecutepayload)**||Payload passed to the action. Can be either an **Object** or a **String**, depending on the action's requirements. **String**: When the action expects only an ID or name (e.g., `"layerId"`). **Object**: When multiple parameters need to be passed (e.g., `{ "layerId": "orange_baenke" }`).|false|
+
+**Example**
+
+*Object:*
+```json
+{
+    "action": "Modules/UdpThemaAppV2/loadLayer",
+    "payload": {
+        "layerId": "orange_baenke"
+    }
+}
+```
+*String:*
+```json
+{
+    "action": "Modules/Menu/toggleMenu",
+    "payload": "mainMenu"
+}
+```
+
+***
+
+##### layerConfig.elements.layers.customLayerIcon.execute.Payload {data-toc-label='Payload'}
+
+The `execute` module of **CustomLayerIcon** uses a `payload` that is passed to the configured action.  
+The payload can either be an **object** with key-value pairs or a **single value** (e.g., `String`, `Boolean`, or `Number`), depending on the action's requirements.  
+
+|Name|Required|Type|Default|Description|Expert|
+|----|--------|----|-------|-----------|------|
+|payload|no|String||An object with key-value pairs or a single value that is passed to the configured action. Depending on the action, this can also be a `String`, `Boolean`, or `Number` (e.g., Layer ID, menu name, status flag, etc.).|true|
+
+**Example**
+
+```json
+{
+  "layerId": "orange_baenke"
+}
+```
+
+***
+
 #### layerConfig.elements.layers.Group {data-toc-label='Group'}
 
 [inherits]: # (layerConfig.elements.layers)
@@ -5539,7 +5672,7 @@ A group layer is created that contains all layers of the specified ids.
 
 [inherits]: # (layerConfig.elements.layers)
 
-Raster layer typical attributes are listed here. Raster layers are of type **[StaticImage](#layerconfigelementslayersrasterstaticimage)**, **[WMS](#layerconfigelementslayersrasterwms)**, WMSTime and WMTS.
+Raster layer typical attributes are listed here. Raster layers are of type **[StaticImage](#layerconfigelementslayersrasterstaticimage)**, **[GeoTiff](#layerconfigelementslayersrastergeotiff)**, **[WMS](#layerconfigelementslayersrasterwms)**, WMSTime and WMTS.
 
 ***
 
@@ -5566,6 +5699,57 @@ StaticImage can be used to load images as layers and display them georeferenced 
     "name": "Testing PNG file",
     "visibility": true,
     "extent": [560296.72, 5932154.22, 562496.72, 5933454.22]
+}
+```
+
+***
+
+##### layerConfig.elements.layers.Raster.GeoTiff {data-toc-label='GeoTiff'}
+
+[inherits]: # (layerConfig.elements.layers.Raster)
+
+The GeoTiff layer type allows GeoTiff images to be loaded as layers and to be displayed georeferenced on the map. One or more URL(s) to a resource are expected as the source. Currently, GeoTiff layers are excluded from printing.
+
+|Name|Required|Type|Default|Description|Expert|
+|----|--------|----|-------|-----------|------|
+|id|yes|String||A unique ID must be assigned among all layers.|false|
+|typ|yes|String||Sets the layer type.|false|
+|urls|yes|String[]||URLs of the GeoTiff resources to be displayed.|false|
+|sources|no|String[]||Advanced configuration for the GeoTiff resources to be displayed. Replaces the `urls` option. See [https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF.html#~SourceInfo](https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF.html#~SourceInfo)|false|
+|crs|no|String||Allows specifying a CRS, e.g. `"EPSG:25832"`. If not set, the CRS is read from the GeoTiff metadata.|false|
+|styleId|no|String||ID that references a style. The ID is resolved in **[style.json](../Global-Config/style.json.md)**. The GeoTiff style format is explained **[here](../Global-Config/style.json.md#geotiff)**.|false|
+|olSourceOptions|no|String[]||Advanced options for the OpenLayers GeoTiff source. See [OpenLayers GeoTIFFSource](https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF-GeoTIFFSource.html#GeoTIFFSource)|false|
+
+
+**Example (minimal)**
+```json
+{
+    "id": "1138",
+    "typ": "GeoTiff",
+    "urls": ["https://openlayers.org/en/latest/examples/data/example.tif"],
+    "name": "GeoTiff test layer",
+    "visibility": true,
+}
+```
+
+**Example (advanced)**
+```json
+{
+    "id": "1138",
+    "typ": "GeoTiff",
+    "name": "GeoTiff test layer",
+    "visibility": true,
+    "styleId": "GeoTiffStyle",
+    "crs": "EPSG:4326",
+    "sources": [
+        { "url": "https://example.com/band1.tif", "min": -10, "max": 60 },
+        { "url": "https://example.com/band2.tif", "min": -10, "max": 60 },
+        { "url": "https://example.com/band3.tif", "min": -10, "max": 60 }
+    ],
+    "olSourceOptions": {
+        "convertToRGB": false,
+        "normalize": true
+    }
 }
 ```
 

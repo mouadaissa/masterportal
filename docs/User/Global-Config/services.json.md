@@ -38,7 +38,6 @@ A layer based on the OGC's [Web Map Service](https://www.ogc.org/standard/wms/) 
 |useProxy|no|Boolean|`false`|_Deprecated in the next major release. *[GDI-DE](https://www.gdi-de.org/en)* recommends setting CORS headers on the required services instead._ Only used for GFI requests. The request will contain the requested URL as path, with dots replaced by underscores.|`false`|
 |version|yes|String||Service version used for *GetMap* requests.|`"1.3.0"`|
 |isSecured|no|Boolean|false|Displays whether the layer belongs to a secured service. (**[see below](#secured-wms-services)**)|false|
-|authenticationUrl|no|String||Additional url called to trigger basic authentication in the browser.|"https://geodienste.hamburg.de/HH_WMS_DOP10?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities"|
 |layerSequence|no|Number||Number to determine the sequence of layers in the layerTree and layerSelection. The layers are rendered in sequence based on the assigned value, e.g. layers with `layerSequence=1` will initially be on top, etc. Does not work for Baselayers.||
 |crs|yes|String||Layer's coordinate reference system|`"EPSG:3857"`|
 |preview|no|**[preview](#wms_wmts_vectortile_preview)**||Shows a preview of a baselayer in layer-selection and baselayer-switcher, even if not configured here. For WMS and WMTS layers, the image is fetched as a GetMap request. For VectorTile layers, an image is stored in the file system.||
@@ -67,7 +66,6 @@ A layer based on the OGC's [Web Map Service](https://www.ogc.org/standard/wms/) 
       "fitCapabilitiesExtent": true,
       "capabilitiesUrl":  "https://geodienste.hamburg.de/HH_WMS_DOP10?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities",
       "isSecured": true,
-      "authenticationUrl": "https://geodienste.hamburg.de/HH_WMS_DOP10?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities",
       "layerSequence": 1,
       "crs": "EPSG:3857",
       "datasets" : [
@@ -121,6 +119,7 @@ If a parameter is also present in the service, the definition in this config is 
 | extentName | no | String | `"time"` | Name of GetCapabilities  tag to use for layer; contains valid points in time | `"REFERENCE_TIME"` |                                                                                       | `"REFERENCE_TIME"` |
 | keyboardMovement | no | Number | `5` | Value in pixels that the swiper should be moved when using the arrow keys. | `5` |
 | playbackDelay | no | Number | `1` | When using the playback function, this is the time in seconds which a moment should be shown before the rendering of the next moment is initiated. | `42` |
+| staticDimensions | no | Object |  | Here, additional dimensions with a static value can be configured, which are sent to the service in the URL. If the specified value is `true`, the service's default value will be used.| {"elevation": "250.0"} |
 
 
 ```json title="Example 1 Configuration of WMS-T time attribute with dimensionRange as URL"
@@ -157,9 +156,29 @@ If a parameter is also present in the service, the definition in this config is 
    }
 ```
 
-```json title="Example 4 WMS-T configuration using dimensionRegex. Filters only even months."
+```json title="Example 4 WMS-T configuration using dimensionRegex. Filters only even months"
    "time" {
       "dimensionRegex": "\\d{1,4}\\-\\d*[02468]\\-\\d{1,2}T\\d{1,2}:\\d{1,2}:\\d{1,2}.\\d{1,3}Z"
+   }
+```
+
+```json title="Example 5 WMS-T configuration using staticDimensions, with user-defined values"
+   "time": {
+      "dimensionName": "time",
+      "staticDimensions": {
+         "elevation": "250.0",
+         "REFERENCE_TIME": "2026-01-05T12:00:00.000Z"
+      }
+   }
+```
+
+```json title="Example 6 WMS-T configuration using staticDimensions, with default values"
+   "time": {
+      "dimensionName": "time",
+      "staticDimensions": {
+         "elevation": true,
+         "REFERENCE_TIME": true
+      }
    }
 ```
 
@@ -320,7 +339,6 @@ A layer based on the OGC's [Web Feature Service](https://www.ogc.org/standard/wf
 |wfsFilter|no|String||Set to use xml ressource as wfs filter, the content of the filter file will be sent to the wfs server as POST request (**[see below](#filtering-of-wfs-layers)**).|`"ressources/xmlFilter/filterSchulenStadtteilschulen"`|
 |doNotLoadInitially|no|String|false|if set to true the layer will be initialized without network call, an empty array of features is promoted - this is useful to add features later on (e.g. by filtering) to a full functional but initially empty layer|false|
 |isSecured|no|Boolean|false|Displays whether the layer belongs to a secured service. (**[see below](#secured-wms-services)**)|false|
-|authenticationUrl|no|String||Additional url called to trigger basic authentication in the browser.|"https://geodienste.hamburg.de/HH_WMS_DOP10?SERVICE=WFS&VERSION=1.1.0&REQUEST=DescribeFeatureType"|
 |layerSequence|no|Number||Number to determine the sequence of layers in the layerTree and layerSelection. The layers are rendered in sequence based on the assigned value, e.g. layers with `layerSequence=1` will initially be on top, etc. Does not work for Baselayers.|
 |propertyNames|no|Array||The attributes as PROPERTYNAME parameter to receive response from wfs layer |`["properties"]`|
 |wildCard|no|String||The wildcard parameter for the highlightFeaturesByAttribute property query. Must be one character only.|
@@ -352,7 +370,6 @@ A layer based on the OGC's [Web Feature Service](https://www.ogc.org/standard/wf
           "anzahl_sus_primarstufe",
           "geom"
       ],
-      "authenticationUrl": "https://geodienste.hamburg.de/HH_WMS_DOP10?SERVICE=WFS&VERSION=1.1.0&REQUEST=DescribeFeatureType",
       "datasets" : [
          {
             "md_id" : "2FC4BBED-350C-4380-B138-4222C28F56C6",
@@ -541,6 +558,50 @@ Please note the [VTL specification](https://docs.mapbox.com/vector-tiles/specifi
 }
 ```
 
+## GeoTiff
+
+The `GeoTiff` layer type allows GeoTiff images to be loaded as layers and displayed georeferenced on the map. One or more URL(s) to a resource are expected as the source.
+
+|Name|Required|Type|Default|Description|Example|
+|----|--------|----|-------|-----------|-------|
+|id|yes|String||A unique ID must be assigned among all layers.|`GeoTiffLayer`|
+|typ|yes|String||Sets the layer type.|`GeoTiff`|
+|urls|yes|[String]||URLs of the GeoTiff resources to be displayed.|`["https://example.com/test.tif"]`|
+|sources|no|[OpenLayers SourceInfo]||Advanced configuration for the GeoTiff resources to be displayed. Replaces the `urls` option. See [https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF.html#~SourceInfo](https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF.html#~SourceInfo)||
+|crs|no|String||Allows specifying a CRS, e.g. `"EPSG:25832"`. If not set, the CRS is read from the GeoTiff metadata.|`EPSG:25832`|
+|styleId|no|String||ID that references a style. The ID is resolved in **[style.json](../Global-Config/style.json.md)**. The GeoTiff style format is explained **[here](../Global-Config/style.json.md#geotiff)**.||
+|olSourceOptions|no|[OpenLayers GeoTiff Source]||Advanced options for the OpenLayers GeoTiff source. See [OpenLayers GeoTIFFSource](https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF-GeoTIFFSource.html#GeoTIFFSource)||
+
+
+```json title="Example Configuration of a GeoTiff Layer (minimal)"
+{
+    "id": "1138",
+    "typ": "GeoTiff",
+    "urls": ["https://openlayers.org/en/latest/examples/data/example.tif"],
+    "name": "GeoTiff test layer",
+    "visibility": true,
+}
+```
+
+```json title="Example Configuration of a GeoTiff Layer (erweitert)"
+{
+    "id": "1138",
+    "typ": "GeoTiff",
+    "name": "GeoTiff test layer",
+    "visibility": true,
+    "styleId": "GeoTiffStyle",
+    "crs": "EPSG:4326",
+    "sources": [
+        { "url": "https://example.com/band1.tif", "min": -10, "max": 60 },
+        { "url": "https://example.com/band2.tif", "min": -10, "max": 60 },
+        { "url": "https://example.com/band3.tif", "min": -10, "max": 60 }
+    ],
+    "olSourceOptions": {
+        "convertToRGB": false,
+        "normalize": true
+    }
+}
+```
 
 ## SensorLayer
 
@@ -1363,7 +1424,6 @@ With these confurations a url in the feature properties can be displayed either 
 | altitudeOffset    | no       | Number                                                          |                                             | Height offset for display in 3D mode in meters. If given, any existing z coordinates will be increased by this value. If no z coordinate exists, this value is used as z coordinate.                                                                                                                                                                                                                                                                                                                                                                                                                               | `10`                                                                                  |
 | gfiTheme          | yes      | String/Object                                                   |                                             | Display style of GFI information for this layer. Unless `"default"` is chosen, custom templates may be used to show GFI information in another format than the default table style.                                                                                                                                                                                                                                                                                                                                                                                                                                | `"default"`                                                                           |
 | isSecured         | no       | Boolean                                                         | false                                       | Displays whether the layer belongs to a secured service. (**[see below](#secured-wfs-services)**)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | false                                                                                 |
-| authenticationUrl | no       | String                                                          |                                             | Additional url called to trigger basic authentication in the browser.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | "https://api.hamburg.de/datasets/v1/schulen/collections/staatliche_schulen/appschema" |
 | limit             | false    | Number                                                          |                                             | Limits the number of items presented in the response document. Ignored if bulk is `true`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `10`                                                                                  |
 | crs               | false    | String                                                          | http://www.opengis.net/def/crs/EPSG/0/25832 | The coordinate reference system of the response geometries. If not supported, server will respond with error 400. See collections index of your oaf service for supported crs. e.g. https://api.hamburg.de/datasets/v1/schulen/collections. Can also be set to false to disable the crs parameter                                                                                                                                                                                                                                                                                                                  | `"EPSG:25832"`                                                                        |
 |layerSequence|no|Number||Number to determine the sequence of layers in the layerTree and layerSelection. The layers are rendered in sequence based on the assigned value, e.g. layers with `layerSequence=1` will initially be on top, etc. Does not work for Baselayers.|

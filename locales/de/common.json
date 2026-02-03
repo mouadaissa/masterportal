@@ -930,7 +930,8 @@
       "withInfoLabel": "Mit Informationen",
       "withLegendLabel": "Mit Legende",
       "predefinedLegendInfo": "Der Layer \"{{layerName}}\" enthält eine vordefinierte Legende.",
-      "predefinedLegendDownload": "Die Legende kann nicht zum Ausdruck hinzugefügt werden. Sie können die vordefinierte Legende separat über das Download-Menü herunterladen."
+      "predefinedLegendDownload": "Die Legende kann nicht zum Ausdruck hinzugefügt werden. Sie können die vordefinierte Legende separat über das Download-Menü herunterladen.",
+      "geoTiffWarning": "Die GeoTiff-Source enthält mehrere Quellen, Mapfish-Print unterstützt allerdings nur eine Quelle pro Layer. Es wird im Druck nur die erste Quelle verwendet."
     },
     "routing": {
       "addWaypoint": "Wegpunkt hinzufügen",
@@ -1394,6 +1395,7 @@
     "wfsSearch": {
       "description": "Suchen Sie in einem Thema nach Objekten",
       "description_parcel": "Suchen Sie nach einem Flurstück",
+      "deselectRow": "Zeile abwählen",
       "district": "Gemarkung",
       "fieldSelectionLabel": "Feld Auswahl",
       "instancesSelectLabel": "Instanzenauswahl",
@@ -1405,6 +1407,7 @@
       "resetButton": "Zurücksetzen",
       "searchButton": "Suchen",
       "searchError": "Fehler bei der Suche von Feature: {{error}}.",
+      "selectedCount": "{{count}} Objekt(e) ausgewählt",
       "showResultHeading": "Suchergebnisse:",
       "userHelp": {
         "and": "und",
@@ -1412,7 +1415,8 @@
         "or": "oder",
         "text": "Die Ergebnisse der Suche werden die Bedingungen / Klauseln {{userHelp}} erfüllen. <br /> *Pflichtfeld"
       },
-      "wrongConfig": "Der Layer mit der Id \"{{id}}\" der Suchinstanz \"{{title}}\" ist nicht definiert."
+      "wrongConfig": "Der Layer mit der Id \"{{id}}\" der Suchinstanz \"{{title}}\" ist nicht definiert.",
+      "zoomToAllSelected": "Auf alle ausgewählten Objekte zoomen"
     },
     "wfst": {
       "deleteInteraction": {
@@ -1493,6 +1497,9 @@
       }
     },
     "wmsTime": {
+      "layer": {
+        "errorTimeLayer": "Es ist ein Fehler bei der Vorbereitung des Layer mit der id {{id}} aufgetreten: {{error}}"
+      },
       "layerSwiper": {
         "description": "Der Swiper kann mithilfe der Maus oder den Pfeiltasten der Tastatur bewegt werden. Bei der Nutzung der Pfeiltasten wird der Swiper {{amount}}px in die entsprechende Richtung bewegt.",
         "title": "Layer vergleichen"

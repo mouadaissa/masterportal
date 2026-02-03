@@ -43,7 +43,8 @@ describe("src/core/js/layers/layer2dRasterWms.js", () => {
         };
     });
 
-    after(() => {
+    afterEach(() => {
+        delete Config.overwriteWmsLoadfunction;
         sinon.restore();
         store.getters = origGetters;
     });
@@ -152,33 +153,7 @@ describe("src/core/js/layers/layer2dRasterWms.js", () => {
 
         });
 
-        it("should return the layer params, login module available", () => {
-            store.getters = {
-                isModuleAvailable: () => true
-            };
-            const wmsLayer = new Layer2dRasterWms(localAttributes);
-
-            expect(wmsLayer.getLayerParams(localAttributes)).to.deep.equals({
-                format: "image/png",
-                gfiAsNewWindow: false,
-                gfiAttributes: "showAll",
-                gfiTheme: "default",
-                infoFormat: "text/xml",
-                layers: "test_layers",
-                name: "test_name",
-                opacity: 0.9,
-                typ: "wms",
-                zIndex: 1,
-                featureCount: 5,
-                gfiThemeSettings: undefined,
-                useFetchForWMS: true
-            });
-        });
-
-        it("should return the layer params, login module not available", () => {
-            store.getters = {
-                isModuleAvailable: () => false
-            };
+        it("should return the layer params, , overwriteWmsLoadfunction not set", () => {
             const wmsLayer = new Layer2dRasterWms(localAttributes);
 
             expect(wmsLayer.getLayerParams(localAttributes)).to.deep.equals({
@@ -195,6 +170,28 @@ describe("src/core/js/layers/layer2dRasterWms.js", () => {
                 featureCount: 5,
                 gfiThemeSettings: undefined,
                 useFetchForWMS: false
+            });
+        });
+
+        it("should return the layer params, overwriteWmsLoadfunction is true", () => {
+            Config.overwriteWmsLoadfunction = true;
+
+            const wmsLayer = new Layer2dRasterWms(localAttributes);
+
+            expect(wmsLayer.getLayerParams(localAttributes)).to.deep.equals({
+                format: "image/png",
+                gfiAsNewWindow: false,
+                gfiAttributes: "showAll",
+                gfiTheme: "default",
+                infoFormat: "text/xml",
+                layers: "test_layers",
+                name: "test_name",
+                opacity: 0.9,
+                typ: "wms",
+                zIndex: 1,
+                featureCount: 5,
+                gfiThemeSettings: undefined,
+                useFetchForWMS: true
             });
         });
     });

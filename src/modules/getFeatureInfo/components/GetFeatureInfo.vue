@@ -44,7 +44,6 @@ export default {
         ...mapGetters("Modules/GetFeatureInfo", [
             "configPaths",
             "currentFeature",
-            "initialMenuSide",
             "menuSide",
             "name",
             "showMarker",
@@ -119,13 +118,14 @@ export default {
          */
         visible (value) {
             const menuSides = ["mainMenu", "secondaryMenu"],
-                otherSide = menuSides.find((element) => element !== this.initialMenuSide);
+                otherSide = menuSides.find((element) => element !== this.menuSide);
 
             if (!value) {
                 this.reset();
             }
             else {
                 if (this.currentComponent(this.menuSide).type === "print") {
+                    this.createMappedProperties(this.feature);
                     this.setMenuSide(otherSide);
                 }
 
@@ -249,7 +249,7 @@ export default {
     },
     mounted () {
         this.initializeModule({configPaths: this.configPaths, type: this.type});
-        this.setMenuSide(this.initialMenuSide);
+        this.setMenuSide(this.menuSide);
     },
     beforeUpdate () {
         if (this.feature) {
