@@ -23,6 +23,7 @@
 ### Removed
 
 ### Fixed
+- Language: Switching language no longer throws a 404-Error in console.
 - WFS-T: Multi-update works correctly when multiple layers are configured in the WFS-T tool.
 - i18next: Updated local storage key for i18n to include a portal identifier, ensuring unique language settings for different portals on the same server.
 - SearchInterfaceSpecialWfs: Improved namespace handling and coordinate transformation. Fixed issues with WFS servers using different namespace prefixes and EPSG:4326 point coordinates.
