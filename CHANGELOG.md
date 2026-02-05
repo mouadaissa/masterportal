@@ -12,6 +12,7 @@
 - LayerTree: The attribute `reverseLayer` can now be configured to reverse the layers behind the `addLayerButton`.
 - GetFeatureInfo: Added optional `gfiTitleAttribute` parameter to display a feature attribute value as GFI title instead of the layer name.
 - CoordToolkit: Added configurable parameter `keepMarkerVisible` to optionally keep the coordinate marker visible on the map after closing the tool (default: false).
+- Measure: Added a list of all measurements, each measurement can be now be edited individually (undo, redo, edit, delete).
 
 ### Changed
 - WMS-Time:
