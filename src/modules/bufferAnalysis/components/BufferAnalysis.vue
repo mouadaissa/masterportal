@@ -22,6 +22,7 @@ export default {
     data: () => ({resultTypeEnum: ResultType}),
     computed: {
         ...mapGetters("Modules/BufferAnalysis", ["bufferRadius", "selectOptions", "savedUrl"]),
+        ...mapGetters("Modules/ShareView", ["url"]),
         selectedSourceLayer: {
             /**
              * getter for the computed property selectedSourceLayer
@@ -120,7 +121,7 @@ export default {
     },
     methods: {
         ...mapMutations("Modules/BufferAnalysis", ["setSelectOptions", "setInputBufferRadius", "setTimerId", "setResultType", "setSelectedTargetLayer"]),
-        ...mapActions("Modules/BufferAnalysis", ["applyValuesFromSavedUrlBuffer", "applySelectedSourceLayer", "applyBufferRadius", "applySelectedTargetLayer", "buildUrlFromToolState", "initJSTSParser", "loadSelectOptions", "resetModule", "removeGeneratedLayers"]),
+        ...mapActions("Modules/BufferAnalysis", ["applyValuesFromSavedUrlBuffer", "applySelectedSourceLayer", "applyBufferRadius", "applySelectedTargetLayer", "initJSTSParser", "loadSelectOptions", "resetModule", "removeGeneratedLayers"]),
         ...mapActions("Map", ["toggleLayerVisibility"]),
 
         /**
@@ -139,8 +140,7 @@ export default {
          * @returns {void}
          */
         buildAndCopyUrl () {
-            this.buildUrlFromToolState();
-            navigator.clipboard.writeText(this.savedUrl);
+            navigator.clipboard.writeText(this.url);
         },
         /**
          * Sets the new selected buffer radius
