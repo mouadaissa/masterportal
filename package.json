@@ -60,7 +60,7 @@
     }
   ],
   "dependencies": {
-    "@masterportal/masterportalapi": "^2.57.0",
+    "@masterportal/masterportalapi": "git+https://bitbucket.org/geowerkstatt-hamburg/masterportalapi.git#BG-7153-update-OL-10.8.0",
     "@popperjs/core": "^2.11.8",
     "axios": "^1.12.2",
     "bootstrap": "^5.3.8",
